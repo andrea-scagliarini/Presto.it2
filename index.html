@@ -1,423 +1,203 @@
 <!doctype html>
-<html lang="en">
+<html lang="it" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Presto.it</title>
-    
-    <!-- FAVICON -->
+    <title>Presto.it — Compra e vendi, presto.</title>
+    <meta name="description" content="Presto.it: il marketplace per comprare e vendere elettronica, motori, sport, immobili e molto altro. Pubblica un annuncio in pochi secondi.">
+    <meta name="theme-color" content="#0a0d0b">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Presto.it — Compra e vendi, presto.">
+    <meta property="og:description" content="Il marketplace per comprare e vendere in modo semplice e veloce.">
+    <meta property="og:image" content="resources/img/img/header.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="shortcut icon" href="resources/img/img/favicon.png" type="image/x-icon">
-    <!-- CDN AOS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- CDN SWIPER JS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-    <!-- CDN FONTAWESOME -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <!-- CDN GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Electrolize&family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
-    <!-- BS CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <!-- MY CSS -->
-    <link rel="stylesheet" href="resources/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="resources/css/home.css">
 </head>
-<body class="light-mode">
-    <!-- fake loader -->
-    <div id="loading" class="d-flex justify-content-center align-items-center vh-100">
-        <div class="spinner-grow text-success" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
-    </div>
-    
-    <div id="pageContent" class="d-none">
-        <!-- effetto sticky navbar -->
-        <div class="container-fluid container-navbar">
-            <!-- NAVBAR -->
-            <nav class="navbar navbar-expand-xl bg-navbar" aria-label="My Navbar">
-                <div class="container-fluid">
-                    <a class="navbar-brand" href="#">
-                        <!-- inseriamo il logo -->
-                        <img src="resources/img/img/logo_green_light.png" alt="logo del sito" id="logo">
-                    </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#myNavbar" aria-controls="myNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                        <!-- inseriamo una nostra icona -->
-                        <i id="menu-button" class="fa-solid fa-bars-staggered"></i>
-                    </button>
-                    
-                    <div class="collapse navbar-collapse" id="myNavbar">
-                        <ul class="navbar-nav mx-auto mb-2 mb-xl-0">
-                            <li class="nav-item">
-                                <a class="nav-link" aria-current="page" href="#">Home</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="Resources/views/annunci.html">Annunci</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#aboutUs">Chi siamo</a>
-                            </li>
-                            <!-- <li class="nav-item">
-                                <a class="nav-link" href="#aboutUs">
-                                    <i class="fa-solid fa-moon"></i>
-                                </a>
-                            </li> -->
-                        </ul>
-                        <div class="d-flex align-items-center pe-2">
-                            <button class="nav-link" id="btnDarkMode">
-                                <i class="fa-solid fa-moon fa-2x"></i>
-                            </button>
-                        </div>
-                        <!-- <form role="search">
-                            <input class="form-control" type="search" placeholder="Search" aria-label="Search">
-                        </form> -->
-                    </div>
-                </div>
-            </nav>
-        </div>
-        <!-- FINE NAVBAR -->
-        
-        <!-- HEADER -->
-        <header class="container container-header">
-            <div class="row flex-column-reverse flex-md-row min-vh-100 align-items-center">
-                <div class="col-12 col-md-6 d-flex flex-column align-items-center justify-content-center">
-                    <!-- colonna di sinistra / titolo con due bottoni -->
-                    <h1>Presto</h1>
-                    
-                    <div>
-                        <button class="btn bg-button">Numeri</button>
-                        <button class="btn bg-button">Responsabili</button>
-                    </div>
-                </div>
-                
-                <div class="col-12 col-md-6">
-                    <!-- colonna di destra / carousel -->
-                    <div id="carouselHeader" class="carousel slide">
-                        <div class="carousel-inner">
-                            <div class="carousel-item active">
-                                <img src="resources/img/img/carousel-1.jpg" class="d-block w-100" alt="villa con piscina">
-                            </div>
-                            <div class="carousel-item">
-                                <img src="resources/img/img/carousel-2.jpg" class="d-block w-100" alt="villa con veranda">
-                            </div>
-                        </div>
-                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselHeader" data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Previous</span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#carouselHeader" data-bs-slide="next">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Next</span>
-                        </button>
-                    </div>
+<body>
+    <a href="#top" class="skip">Vai al contenuto</a>
+
+    <!-- NAV -->
+    <header class="nav" id="nav">
+        <a href="#top" class="nav__brand">presto<span>.it</span></a>
+        <nav class="nav__links" id="navLinks" aria-label="Principale">
+            <a href="#categorie">Categorie</a>
+            <a href="#annunci">Annunci</a>
+            <a href="#come">Come funziona</a>
+            <a href="#team">Team</a>
+            <a href="resources/views/annunci.html" class="nav__cta">Vedi tutti <i class="fa-solid fa-arrow-right"></i></a>
+        </nav>
+        <button class="icon-btn" id="btnTheme" aria-label="Cambia tema"><i class="fa-solid fa-sun"></i></button>
+        <button class="icon-btn nav__burger" id="btnMenu" aria-label="Apri menu" aria-controls="navLinks" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+    </header>
+
+    <main id="top">
+
+        <!-- HERO -->
+        <section class="hero">
+            <p class="eyebrow reveal"><span class="dot"></span> <b data-total>—</b> annunci online adesso</p>
+            <h1 class="hero__title reveal">
+                Compra.<br>
+                Vendi.<br>
+                <em>Presto.</em>
+            </h1>
+            <div class="hero__row reveal">
+                <p class="hero__lead">Il marketplace dove un annuncio ci mette un minuto a nascere e un giorno a trovare casa. Niente fronzoli, solo affari.</p>
+                <div class="hero__actions">
+                    <a href="resources/views/annunci.html" class="btn btn--primary">Esplora gli annunci</a>
+                    <a href="#come" class="btn btn--ghost">Come funziona</a>
                 </div>
             </div>
-        </header>
-        <!-- FINE HEADER -->
-        
-        
-        <!-- SEZIONE NUMERI -->
-        
-        <div class="container-fluid my-5">
-            <div class="row">
-                <div class="col-12 col-md-6" >
-                    <!-- immagine -->
-                    
-                    <img id="imgSection" class="w-100" src="resources/img/img/work-with-the-best.png" alt="impiegato al lavoro">
-                    
-                </div>
-                <div class="col-12 col-md-6 pt-5">
-                    <!-- numeri -->
-                    <h2>Un po' di numeri</h2>
-                    
-                    <p class="lead mt-5">
-                        <span id="firstNumber" class="number me-2">0</span>
-                        Articoli caricati
-                    </p>
-                    
-                    <p class="lead mt-5">
-                        <span id="secondNumber" class="number me-2">0</span>
-                        Clienti soddisfatti
-                    </p>
-                    
-                    <p class="lead mt-5">
-                        <span id="thirdNumber" class="number me-2">0</span>
-                        Prodotti venduti
-                    </p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- FINE SEZIONE NUMERI -->
-        
-        <!-- SEZIONE ABOUT -->
-        <section class="container mb-5">
-            <div class="row align-items-center">
-                <!-- colonna sinistra -->
-                <div class="col-12 col-md-6 mb-5 mb-md-0">
-                    <!-- img -->
-                    <div class="about-img position-relative overflow-hidden p-5">
-                        <!-- CAROSELLO SWIPER -->
-                        <!-- Swiper -->
-                        <div class="swiper mySwiper">
-                            <div class="swiper-wrapper">
-                                <div class="swiper-slide">
-                                    <img src="resources/img/img/about.jpg" />
-                                </div>
-                                <div class="swiper-slide">
-                                    <img src="resources/img/img/carousel-1.jpg" />
-                                </div>
-                                <div class="swiper-slide">
-                                    <img src="resources/img/img/carousel-2.jpg" />
-                                </div>
-                            </div>
-                            
-                            <div class="swiper-pagination"></div>
-                        </div>
-                        
-                    </div>
-                </div>
-                
-                <!-- colonna destra -->
-                <div class="col-12 col-md-6">
-                    <!-- testo -->
-                    <h2 class="mb-4 fw-bold"> #1 Place To Find The Perfect Property </h2>
-                    
-                    <p class="mb-4">Tempor erat elitr rebum at clita. Diam dolor diam ipsum sit. Aliqu diam amet diam et eos. Clita erat ipsum et lorem et sit, sed stet lorem sit clita duo justo magna dolore erat amet</p>
-                    
-                    <p>
-                        <i class="fa-solid fa-check pe-3 icon-about"></i>
-                        Tempor erat elitr rebum at clita
-                    </p>
-                    
-                    <p>
-                        <i class="fa-solid fa-check pe-3 icon-about"></i>
-                        Aliqu diam amet diam et eos
-                    </p>
-                    
-                    <p>
-                        <i class="fa-solid fa-check pe-3 icon-about"></i>
-                        Clita duo justo magna dolore erat amet
-                    </p>
-                    
-                </div>
+
+            <div class="hero__media reveal">
+                <img src="resources/img/img/header.jpg" alt="Casa moderna con piscina" fetchpriority="high">
+                <div class="chip chip--a"><i class="fa-solid fa-bolt"></i> Pubblica in 60 secondi</div>
+                <div class="chip chip--b"><i class="fa-solid fa-comments"></i> Contatto diretto col venditore</div>
             </div>
         </section>
-        <!--FINE SEZIONE ABOUT -->
-        
-        <!-- SEZIONE ULTIMI ANNUNCI -->
-        <div class="container pb-5">
-            <h2 class="fw-bold py-5">Ultimi Annunci</h2>
-            <div class="row" id="lastCardsWrapper">
-                <div class="col-12 col-md-4">
-                    
-                    <div class="card" >
-                        div che ci serve per delimitare quest'area ed aggiungere l'effetto zoom
-                        <div class="position-relative overflow-hidden">
-                            <a href="">
-                                <img src="resources/img/img/property-1.jpg" class="card-img-top img-zoom" alt="...">
-                            </a>
-                            div che mostrerà la categoria
-                            <div class="position-absolute bottom-0 start-0 bg-white rounded-top py-1 px-3 mx-3 text-category">
-                                Categoria
-                            </div>
-                        </div>
-                        
-                        <div class="card-body">
-                            
-                            <p class="text-price">
-                                € 300.99
-                            </p>
-                            <a href="#" class="text-decoration-none">
-                                <h5 class="card-title">Titolo Annuncio</h5>
-                            </a>
-                        </div>
-                    </div>
-                    
-                </div> 
+
+        <!-- MARQUEE CATEGORIE -->
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee__track">
+                <span>Elettronica</span><span>Motori</span><span>Sport</span><span>Immobili</span><span>Abbigliamento</span><span>Arredamento</span><span>Giardinaggio</span><span>Musica</span>
+                <span>Elettronica</span><span>Motori</span><span>Sport</span><span>Immobili</span><span>Abbigliamento</span><span>Arredamento</span><span>Giardinaggio</span><span>Musica</span>
             </div>
         </div>
-        <!-- FINE SEZIONE ULTIMI ANNUNCI -->
-        
-        <!-- SEZIONE CHI SIAMO -->
-        <div class="container py-5" id="aboutUs">
-            <h2 class="fw-bold">Chi siamo</h2>
-            
-            <div class="row py-5">
-                <div class="col-3">
-                    <div data-aos="fade-up" data-aos-delay="0">
-                        <!-- card -->
-                        <div class="rounded-4 overflow-hidden shadow">
-                            
-                            <!-- intestazione card -->
-                            <div class="position-relative">
-                                <!-- immagine -->
-                                <img src="resources/img/img/team-1.jpg" alt="primo dipendente" class="img-fluid">
-                                <!-- social -->
-                                <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center">
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-facebook fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-twitter fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-instagram fa-2x"></i>
-                                    </a>
-                                </div>
-                                <!-- footer card -->
-                            </div>
-                            <div class="pt-5 text-center">
-                                <h5 class="fw-bold">Full Name</h5>
-                                <small>Designation</small>
-                            </div>
-                        </div>
-                    </div>
+
+        <!-- NUMERI -->
+        <section class="stats">
+            <div class="stat reveal">
+                <span class="stat__n" data-stat="total">0</span>
+                <span class="stat__l">Annunci online</span>
+            </div>
+            <div class="stat reveal">
+                <span class="stat__n" data-stat="categories">0</span>
+                <span class="stat__l">Categorie</span>
+            </div>
+            <div class="stat reveal">
+                <span class="stat__n" data-stat="average" data-prefix="€ ">0</span>
+                <span class="stat__l">Prezzo medio</span>
+            </div>
+        </section>
+
+        <!-- CATEGORIE -->
+        <section class="section" id="categorie">
+            <div class="section__head reveal">
+                <h2>Cerca per <em>categoria</em></h2>
+            </div>
+            <div class="cats" id="categoryGrid"></div>
+        </section>
+
+        <!-- ULTIMI ANNUNCI -->
+        <section class="section" id="annunci">
+            <div class="section__head reveal">
+                <h2>Ultimi <em>annunci</em></h2>
+                <a href="resources/views/annunci.html" class="link">Tutti gli annunci <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="cards" id="lastCardsWrapper">
+                <!-- riempito da home.js -->
+            </div>
+        </section>
+
+        <!-- COME FUNZIONA -->
+        <section class="section" id="come">
+            <div class="section__head reveal">
+                <h2>Tre passi. <em>Zero stress.</em></h2>
+            </div>
+            <div class="steps">
+                <article class="step reveal">
+                    <span class="step__n">01</span>
+                    <h3>Scatta</h3>
+                    <p>Una foto, un titolo, un prezzo. Il resto lo facciamo noi.</p>
+                </article>
+                <article class="step reveal">
+                    <span class="step__n">02</span>
+                    <h3>Pubblica</h3>
+                    <p>Il tuo annuncio è online in pochi secondi, visibile a migliaia di persone.</p>
+                </article>
+                <article class="step reveal">
+                    <span class="step__n">03</span>
+                    <h3>Incassa</h3>
+                    <p>Ricevi le offerte, scegli la migliore, chiudi l'affare. Presto.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- TEAM -->
+        <section class="section" id="team">
+            <div class="section__head reveal">
+                <h2>Le persone <em>dietro</em></h2>
+            </div>
+            <div class="team">
+                <figure class="member reveal"><img src="resources/img/img/team-1.jpg" alt="Giulia Bianchi" loading="lazy"><figcaption><b>Giulia Bianchi</b><span>Fondatrice & CEO</span></figcaption></figure>
+                <figure class="member reveal"><img src="resources/img/img/team-2.jpg" alt="Marco Rossi" loading="lazy"><figcaption><b>Marco Rossi</b><span>Responsabile tecnico</span></figcaption></figure>
+                <figure class="member reveal"><img src="resources/img/img/team-3.jpg" alt="Sara Conti" loading="lazy"><figcaption><b>Sara Conti</b><span>Customer care</span></figcaption></figure>
+                <figure class="member reveal"><img src="resources/img/img/team-4.jpg" alt="Luca Ferri" loading="lazy"><figcaption><b>Luca Ferri</b><span>Marketing</span></figcaption></figure>
+            </div>
+        </section>
+
+        <!-- NEWSLETTER -->
+        <section class="section">
+            <form class="newsletter reveal" id="newsletter">
+                <div>
+                    <h2>Gli affari migliori, <em>nella tua casella</em></h2>
+                    <p>Una mail a settimana con i nuovi annunci. Niente spam.</p>
                 </div>
-                
-                <div class="col-3">
-                    <div data-aos="fade-up" data-aos-delay="100">
-                        <!-- card -->
-                        <div class="rounded-4 overflow-hidden shadow">
-                            
-                            <!-- intestazione card -->
-                            <div class="position-relative">
-                                <!-- immagine -->
-                                <img src="resources/img/img/team-2.jpg" alt="primo dipendente" class="img-fluid">
-                                <!-- social -->
-                                <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center">
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-facebook fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-twitter fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-instagram fa-2x"></i>
-                                    </a>
-                                </div>
-                                <!-- footer card -->
-                            </div>
-                            <div class="pt-5 text-center">
-                                <h5 class="fw-bold">Full Name</h5>
-                                <small>Designation</small>
-                            </div>
-                        </div>
-                    </div>
+                <div class="newsletter__field">
+                    <input type="email" required placeholder="La tua email" aria-label="Email">
+                    <button class="btn btn--primary" type="submit">Iscrivimi</button>
                 </div>
-                
-                <div class="col-3">
-                    <div data-aos="fade-up" data-aos-delay="200">
-                        <!-- card -->
-                        <div class="rounded-4 overflow-hidden shadow">
-                            
-                            <!-- intestazione card -->
-                            <div class="position-relative">
-                                <!-- immagine -->
-                                <img src="resources/img/img/team-3.jpg" alt="primo dipendente" class="img-fluid">
-                                <!-- social -->
-                                <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center">
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-facebook fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-twitter fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-instagram fa-2x"></i>
-                                    </a>
-                                </div>
-                                <!-- footer card -->
-                            </div>
-                            <div class="pt-5 text-center">
-                                <h5 class="fw-bold">Full Name</h5>
-                                <small>Designation</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-3">
-                    <div data-aos="fade-up" data-aos-delay="300">
-                        <!-- card -->
-                        <div class="rounded-4 overflow-hidden shadow">
-                            
-                            <!-- intestazione card -->
-                            <div class="position-relative">
-                                <!-- immagine -->
-                                <img src="resources/img/img/team-4.jpg" alt="primo dipendente" class="img-fluid">
-                                <!-- social -->
-                                <div class="position-absolute top-100 start-50 translate-middle d-flex align-items-center">
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-facebook fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-twitter fa-2x"></i>
-                                    </a>
-                                    <a href="" class="text-decoration-none btn-social mx-1 shadow">
-                                        <i class="fa-brands fa-instagram fa-2x"></i>
-                                    </a>
-                                </div>
-                                <!-- footer card -->
-                            </div>
-                            <div class="pt-5 text-center">
-                                <h5 class="fw-bold">Full Name</h5>
-                                <small>Designation</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            </form>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta reveal">
+            <h2>Hai qualcosa da <em>vendere?</em></h2>
+            <a href="resources/views/annunci.html" class="btn btn--dark">Inizia ora <i class="fa-solid fa-arrow-right"></i></a>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer__top">
+            <div class="footer__about">
+                <a href="#top" class="nav__brand">presto<span>.it</span></a>
+                <p>Il marketplace per comprare e vendere in modo semplice e veloce.</p>
+            </div>
+            <nav class="footer__col" aria-label="Esplora">
+                <h4>Esplora</h4>
+                <a href="#top">Home</a>
+                <a href="resources/views/annunci.html">Annunci</a>
+                <a href="#top#categorie">Categorie</a>
+                <a href="#top#team">Team</a>
+            </nav>
+            <nav class="footer__col" aria-label="Assistenza">
+                <h4>Assistenza</h4>
+                <a href="mailto:info@presto.it">info@presto.it</a>
+                <a href="#top#come">Come funziona</a>
+            </nav>
+            <nav class="footer__col" aria-label="Informazioni legali">
+                <h4>Legale</h4>
+                <a href="#">Privacy</a>
+                <a href="#">Termini di servizio</a>
+                <a href="#">Cookie</a>
+            </nav>
+        </div>
+        <div class="footer__bottom">
+            <p>© 2024 Presto.it — Tutti i diritti riservati</p>
+            <div class="footer__social">
+                <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
             </div>
         </div>
-        <!-- FINE SEZIONE CHI SIAMO -->
-        
-        <footer class="py-3 my-4">
-            <ul class="nav justify-content-center border-bottom pb-3 mb-3">
-                <li class="nav-item"><a href="#" class="nav-link px-2">Home</a></li>
-                <li class="nav-item"><a href="#" class="nav-link px-2">Features</a></li>
-                <li class="nav-item"><a href="#" class="nav-link px-2">Pricing</a></li>
-                <li class="nav-item"><a href="#" class="nav-link px-2">FAQs</a></li>
-                <li class="nav-item"><a href="#" class="nav-link px-2">About</a></li>
-            </ul>
-            <p class="text-center">© 2024 Presto.it</p>
-        </footer>
-    </div>
-    
-    <!-- AOS JS -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    
-    <!-- SCRIPT SWIPER JS -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    
-    <!-- BS JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    <!-- MY JS -->
-    <script src="resources/js/main.js"></script>
-    
-    <!-- inizializzazione carosello swiper -->
-    <script>
-        var swiper = new Swiper(".mySwiper", {
-            effect: "cube",
-            grabCursor: true,
-            cubeEffect: {
-                shadow: true,
-                slideShadows: true,
-                shadowOffset: 20,
-                shadowScale: 0.94,
-            },
-            pagination: {
-                el: ".swiper-pagination",
-            },
-            loop: true,
-            
-            
-        });
-    </script>
-    
-    <!-- Inizializzazione AOS -->
-    <script>
-        AOS.init();
-    </script>
-    
-    
+    </footer>
+
+    <button class="to-top" id="toTop" aria-label="Torna su"><i class="fa-solid fa-arrow-up"></i></button>
+    <script src="resources/js/common.js"></script>
+    <script src="resources/js/home.js"></script>
 </body>
 </html>
