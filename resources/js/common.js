@@ -226,10 +226,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     });
 }
 
-// ---------- effetto ologramma: inclinazione 3D, riflesso iridescente e parallasse ----------
+// ---------- movimento sobrio: lieve inclinazione, riflesso morbido e parallasse minima ----------
 (function initHolo() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SELECTOR = '.card, .cat, .member, .hero__media, .modal__media';
+    const SELECTOR = '.card, .cat, .member, .hero__media';
     let current = null;
     let frame = 0;
 
@@ -262,9 +262,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
             if (el) {
                 current = el;
                 el._host = fxHost(el);
-                // la stessa foto fa da sfondo "incavo" mentre l'immagine esce dalla cornice
-                const photo = el.querySelector('img');
-                if (photo && photo.currentSrc) el.style.setProperty('--img', `url("${photo.currentSrc}")`);
                 el.classList.add('holo-active');
             }
         }
@@ -276,7 +273,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
             const r = target.getBoundingClientRect();
             const x = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
             const y = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
-            const max = target.matches('.hero__media, .modal__media') ? 7 : 15;
+            const max = target.matches('.hero__media, .modal__media') ? 1.2 : 3;
             const h = target._host.getBoundingClientRect();
             const hx = Math.min(1, Math.max(0, (clientX - h.left) / h.width));
             const hy = Math.min(1, Math.max(0, (clientY - h.top) / h.height));
@@ -297,11 +294,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener('scroll', () => { if (current && window.matchMedia('(pointer: coarse)').matches) release(); }, { passive: true });
 })();
 
-// ---------- barra di avanzamento, faro del cursore, bottoni magnetici ----------
+// ---------- barra di avanzamento ----------
 (function initFx() {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fine = window.matchMedia('(pointer: fine)').matches;
-
     const bar = document.createElement('div');
     bar.className = 'progress';
     bar.setAttribute('aria-hidden', 'true');
@@ -313,37 +307,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
-
-    if (reduce || !fine) return;
-
-    const light = document.createElement('div');
-    light.className = 'spotlight';
-    light.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(light);
-    let raf = 0;
-    document.addEventListener('pointermove', (event) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-            light.style.setProperty('--sx', `${event.clientX}px`);
-            light.style.setProperty('--sy', `${event.clientY}px`);
-            light.classList.add('on');
-        });
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => light.classList.remove('on'));
-
-    // i bottoni principali seguono leggermente il cursore
-    document.addEventListener('pointermove', (event) => {
-        document.querySelectorAll('.btn--primary:hover, .nav__cta:hover').forEach((btn) => {
-            const r = btn.getBoundingClientRect();
-            const dx = (event.clientX - (r.left + r.width / 2)) * 0.18;
-            const dy = (event.clientY - (r.top + r.height / 2)) * 0.28;
-            btn.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
-        });
-    }, { passive: true });
-    document.addEventListener('pointerout', (event) => {
-        const btn = event.target.closest && event.target.closest('.btn--primary, .nav__cta');
-        if (btn) btn.style.translate = '';
-    });
 })();
 
 // ---------- ricerca rapida (Ctrl/Cmd + K) ----------
