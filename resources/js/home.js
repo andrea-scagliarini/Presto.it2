@@ -64,6 +64,7 @@ function shuffle(array) {
 }
 
 fetch('annunci.json')
+    .then((response) => { if (!response.ok) throw new Error(response.status); return response; })
     .then((response) => response.json())
     .then((data) => {
         setStats(data);
@@ -77,10 +78,20 @@ fetch('annunci.json')
             link.className = 'cat reveal';
             link.href = `resources/views/annunci.html?cat=${encodeURIComponent(category)}`;
             link.innerHTML = `
-                <i class="fa-solid ${categoryIcons[category]}"></i>
+                <img class="cat__bg" src="resources/img/img/categories/${categorySlug(category)}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+                <i class="fa-solid ${categoryIcons[category]}" aria-hidden="true"></i>
                 <b>${category}</b>
                 <span>${counts[category] || 0} annunci</span>`;
             categoryGrid.appendChild(link);
+        });
+
+        // scorciatoie nella ricerca del hero: le 4 categorie con più annunci
+        const popular = document.querySelector('#popular');
+        Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 4).forEach((category) => {
+            const a = document.createElement('a');
+            a.href = `resources/views/annunci.html?cat=${encodeURIComponent(category)}`;
+            a.textContent = category;
+            popular.appendChild(a);
         });
 
         // ultimi annunci
@@ -88,8 +99,8 @@ fetch('annunci.json')
             const card = document.createElement('article');
             card.className = 'card reveal';
             card.innerHTML = `
-                <a href="resources/views/annunci.html?q=${encodeURIComponent(annuncio.name)}" class="card__img">
-                    <img src="resources/img/img/property-${index + 1}.jpg" alt="${escapeHtml(annuncio.name)}" loading="lazy">
+                <a href="resources/views/annunci.html?item=${annuncio.id}" class="card__img" aria-label="${escapeHtml(annuncio.name)}">
+                    ${itemImg(annuncio)}
                     <span class="card__tag">${escapeHtml(annuncio.category)}</span>
                 </a>
                 <div class="card__body">
@@ -98,6 +109,7 @@ fetch('annunci.json')
                 </div>`;
             wrapper.appendChild(card);
         });
+        hydrateImages(wrapper, data, 'resources/img/img/');
 
         observeReveals();
     })
@@ -109,5 +121,5 @@ fetch('annunci.json')
 const newsletter = document.querySelector('#newsletter');
 newsletter.addEventListener('submit', (event) => {
     event.preventDefault();
-    newsletter.innerHTML = '<p class="newsletter__ok"><i class="fa-solid fa-circle-check"></i> Iscrizione confermata, grazie!</p>';
+    newsletter.innerHTML = '<p class="newsletter__ok" role="status"><i class="fa-solid fa-circle-check"></i> Iscrizione confermata, grazie!</p>';
 });

@@ -29,6 +29,7 @@
             <a href="#annunci">Annunci</a>
             <a href="#come">Come funziona</a>
             <a href="#team">Team</a>
+            <a href="resources/views/annunci.html?fav=1"><i class="fa-solid fa-heart"></i> Preferiti <span class="badge" data-fav-count hidden>0</span></a>
             <a href="resources/views/annunci.html" class="nav__cta">Vedi tutti <i class="fa-solid fa-arrow-right"></i></a>
         </nav>
         <button class="icon-btn" id="btnTheme" aria-label="Cambia tema"><i class="fa-solid fa-sun"></i></button>
@@ -46,7 +47,17 @@
                 <em>Presto.</em>
             </h1>
             <div class="hero__row reveal">
-                <p class="hero__lead">Il marketplace dove un annuncio ci mette un minuto a nascere e un giorno a trovare casa. Niente fronzoli, solo affari.</p>
+                <div class="hero__left">
+                    <p class="hero__lead">Il marketplace dove un annuncio ci mette un minuto a nascere e un giorno a trovare casa. Niente fronzoli, solo affari.</p>
+                    <form class="quick-search" id="quickSearch" action="resources/views/annunci.html" role="search">
+                        <label>
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" name="q" placeholder="Cosa stai cercando?" aria-label="Cerca un annuncio" autocomplete="off">
+                        </label>
+                        <button class="btn btn--primary" type="submit"><span>Cerca</span> <i class="fa-solid fa-arrow-right"></i></button>
+                    </form>
+                    <div class="popular" id="popular"><span>Popolari:</span></div>
+                </div>
                 <div class="hero__actions">
                     <a href="resources/views/annunci.html" class="btn btn--primary">Esplora gli annunci</a>
                     <a href="#come" class="btn btn--ghost">Come funziona</a>
@@ -54,7 +65,7 @@
             </div>
 
             <div class="hero__media reveal">
-                <img src="resources/img/img/header.jpg" alt="Casa moderna con piscina" fetchpriority="high">
+                <img src="resources/img/img/header.jpg" alt="Casa moderna con piscina" width="1600" height="686" fetchpriority="high" decoding="async">
                 <div class="chip chip--a"><i class="fa-solid fa-bolt"></i> Pubblica in 60 secondi</div>
                 <div class="chip chip--b"><i class="fa-solid fa-comments"></i> Contatto diretto col venditore</div>
             </div>
@@ -100,6 +111,22 @@
             </div>
             <div class="cards" id="lastCardsWrapper">
                 <!-- riempito da home.js -->
+            </div>
+        </section>
+
+        <!-- PERCHE PRESTO -->
+        <section class="section" id="perche">
+            <div class="section__head reveal">
+                <div>
+                    <span class="section__kicker">Perché Presto</span>
+                    <h2>Fatto per <em>chi ha fretta</em></h2>
+                </div>
+            </div>
+            <div class="features">
+                <article class="feature reveal"><i class="fa-solid fa-bolt"></i><h3>Veloce</h3><p>Pubblichi in meno di un minuto e trovi quello che cerchi con ricerca e filtri istantanei.</p></article>
+                <article class="feature reveal"><i class="fa-solid fa-comments"></i><h3>Diretto</h3><p>Parli subito con il venditore, senza intermediari né passaggi inutili.</p></article>
+                <article class="feature reveal"><i class="fa-solid fa-heart"></i><h3>Sempre con te</h3><p>Salva i preferiti e ritrovali quando vuoi, su ogni pagina del sito.</p></article>
+                <article class="feature reveal"><i class="fa-solid fa-circle-half-stroke"></i><h3>Comodo da leggere</h3><p>Tema chiaro e scuro, pensato per mobile, tablet e desktop.</p></article>
             </div>
         </section>
 
@@ -171,13 +198,13 @@
                 <h4>Esplora</h4>
                 <a href="#top">Home</a>
                 <a href="resources/views/annunci.html">Annunci</a>
-                <a href="#top#categorie">Categorie</a>
-                <a href="#top#team">Team</a>
+                <a href="#categorie">Categorie</a>
+                <a href="#team">Team</a>
             </nav>
             <nav class="footer__col" aria-label="Assistenza">
                 <h4>Assistenza</h4>
                 <a href="mailto:info@presto.it">info@presto.it</a>
-                <a href="#top#come">Come funziona</a>
+                <a href="#come">Come funziona</a>
             </nav>
             <nav class="footer__col" aria-label="Informazioni legali">
                 <h4>Legale</h4>
@@ -187,7 +214,7 @@
             </nav>
         </div>
         <div class="footer__bottom">
-            <p>© 2024 Presto.it — Tutti i diritti riservati</p>
+            <p>© <span data-year>2024</span> Presto.it — Tutti i diritti riservati</p>
             <div class="footer__social">
                 <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
                 <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -197,7 +224,7 @@
     </footer>
 
     <button class="to-top" id="toTop" aria-label="Torna su"><i class="fa-solid fa-arrow-up"></i></button>
-    <script src="resources/js/common.js"></script>
-    <script src="resources/js/home.js"></script>
+    <script src="resources/js/common.js" defer></script>
+    <script src="resources/js/home.js" defer></script>
 </body>
 </html>

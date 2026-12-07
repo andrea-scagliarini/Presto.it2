@@ -16,6 +16,9 @@ function setTheme(theme) {
     btnTheme.innerHTML = theme === 'dark'
         ? '<i class="fa-solid fa-sun"></i>'
         : '<i class="fa-solid fa-moon"></i>';
+    btnTheme.setAttribute('aria-label', theme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#090c0a' : '#f4f2ea';
     storageSet('theme', theme);
 }
 
@@ -101,3 +104,71 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// foto: resources/img/img/annunci/<id>.jpg per ogni annuncio, poi la foto della categoria
+// (resources/img/img/categories/<categoria>.jpg) e infine una foto generica
+function categorySlug(category) {
+    return category.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+function imageSources(annuncio, imgBase) {
+    return [
+        `${imgBase}annunci/${annuncio.id}.jpg`,
+        `${imgBase}categories/${categorySlug(annuncio.category)}.jpg`,
+        `${imgBase}property-${(annuncio.id % 6) + 1}.jpg`,
+    ];
+}
+
+// assegna la prima foto disponibile a un <img>, scorrendo i ripieghi se una manca
+function setImage(img, annuncio, imgBase) {
+    const sources = imageSources(annuncio, imgBase);
+    let i = 0;
+    img.classList.remove('loaded');
+    img.onload = () => img.classList.add('loaded');
+    img.onerror = () => {
+        i += 1;
+        if (i < sources.length) img.src = sources[i];
+        else { img.onerror = null; img.classList.add('loaded'); }
+    };
+    img.src = sources[0];
+}
+
+function itemImg(annuncio, imgBase) {
+    return `<img data-item="${annuncio.id}" alt="${escapeHtml(annuncio.name)}" width="400" height="300" loading="lazy" decoding="async">`;
+}
+
+function hydrateImages(scope, list, imgBase) {
+    scope.querySelectorAll('img[data-item]').forEach((img) => {
+        setImage(img, list.find((a) => String(a.id) === img.dataset.item), imgBase);
+    });
+}
+
+// notifiche rapide (toast)
+function toast(message, icon = 'fa-circle-check') {
+    let box = document.querySelector('.toasts');
+    if (!box) {
+        box = document.createElement('div');
+        box.className = 'toasts';
+        box.setAttribute('role', 'status');
+        document.body.appendChild(box);
+    }
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `<i class="fa-solid ${icon}"></i> ${escapeHtml(message)}`;
+    box.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2400);
+}
+
+// tiene il focus dentro un contenitore (modale) finché è aperto
+function trapFocus(container, event) {
+    if (event.key !== 'Tab') return;
+    const items = container.querySelectorAll('button:not([hidden]), a[href], input, select, [tabindex]:not([tabindex="-1"])');
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
+
+// anno corrente nel footer
+document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
