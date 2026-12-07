@@ -1,235 +1,214 @@
 <!doctype html>
-<html lang="it" data-theme="dark">
+<html lang="it" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Presto.it — Compra e vendi, presto.</title>
     <meta name="description" content="Presto.it: il marketplace per comprare e vendere elettronica, motori, sport, immobili e molto altro. Pubblica un annuncio in pochi secondi.">
-    <meta name="theme-color" content="#0a0d0b">
-    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#ffffff">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="it_IT">
     <meta property="og:site_name" content="Presto.it">
     <meta property="og:title" content="Presto.it — Compra e vendi, presto.">
-    <meta property="og:description" content="Il marketplace per comprare e vendere in modo semplice e veloce.">
+    <meta property="og:description" content="Presto.it: il marketplace per comprare e vendere elettronica, motori, sport, immobili e molto altro. Pubblica un annuncio in pochi secondi.">
     <meta property="og:image" content="resources/img/img/header.jpg">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="shortcut icon" href="resources/img/img/favicon.png" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="resources/css/home.css">
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebSite","name":"Presto.it","description":"Il marketplace per comprare e vendere in modo semplice e veloce.","inLanguage":"it","potentialAction":{"@type":"SearchAction","target":"resources/views/annunci.html?q={search_term_string}","query-input":"required name=search_term_string"}}
     </script>
 </head>
 <body>
-    <a href="#top" class="skip">Vai al contenuto</a>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16v-5l2-5h10l2 5v5M3 16h18v3H3zM7 13h.01M17 13h.01"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.5 4.5h-5L8 11z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></symbol><symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol><symbol id="i-couch" viewBox="0 0 24 24"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol><symbol id="i-frown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9.5h.01M15 9.5h.01"/></symbol><symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h5l3 3v4h-8zM6 19a1.5 1.5 0 1 0 0-.01M17 19a1.5 1.5 0 1 0 0-.01"/></symbol></svg>
+    <a href="#main" class="skip">Vai al contenuto</a>
 
-    <!-- NAV -->
-    <header class="nav" id="nav">
-        <a href="#top" class="nav__brand">presto<span>.it</span></a>
-        <nav class="nav__links" id="navLinks" aria-label="Principale">
-            <a href="#categorie">Categorie</a>
-            <a href="#annunci">Annunci</a>
-            <a href="#come">Come funziona</a>
-            <a href="#team">Team</a>
-            <a href="resources/views/annunci.html?fav=1"><i class="fa-solid fa-heart"></i> Preferiti <span class="badge" data-fav-count hidden>0</span></a>
-            <a href="resources/views/annunci.html?new=1" class="nav__cta"><i class="fa-solid fa-plus"></i> Vendi</a>
+    <div class="promo"><p>Nuovi annunci ogni giorno <span aria-hidden="true">·</span> <a href="resources/views/annunci.html?new=1">Pubblica il tuo in 60 secondi</a></p></div>
+
+    <header class="site" id="nav">
+        <div class="site__row">
+            <button class="hbtn nav__burger" id="btnMenu" aria-label="Apri menu" aria-controls="navLinks" aria-expanded="false"><svg class="ic " aria-hidden="true"><use href="#i-menu"/></svg></button>
+            <a href="index.html" class="logo" aria-label="Presto.it, vai alla home">presto<span>.it</span></a>
+            <form class="hsearch" id="siteSearchForm" role="search" action="resources/views/annunci.html">
+                <svg class="ic " aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="siteSearch" name="q" type="search" placeholder="Cerca tra gli annunci" aria-label="Cerca tra gli annunci" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest">
+                <kbd aria-hidden="true">/</kbd>
+                <ul class="hsearch__list" id="suggest" role="listbox" hidden></ul>
+            </form>
+            <div class="site__actions">
+                <a class="hbtn" href="resources/views/annunci.html?fav=1" aria-label="I miei preferiti"><svg class="ic " aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" data-fav-count hidden>0</span></a>
+                <button class="hbtn" id="btnTheme" aria-label="Cambia tema"></button>
+                <a class="btn btn--accent btn--sm site__sell" href="resources/views/annunci.html?new=1" id="btnSell"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg><span>Vendi</span></a>
+            </div>
+        </div>
+        <nav class="catnav" id="navLinks" aria-label="Categorie">
+            <div class="catnav__in">
+                <a href="resources/views/annunci.html">Tutti gli annunci</a>
+                <a href="resources/views/annunci.html?cat=Elettronica">Elettronica</a><a href="resources/views/annunci.html?cat=Motori">Motori</a><a href="resources/views/annunci.html?cat=Sport">Sport</a><a href="resources/views/annunci.html?cat=Immobili">Immobili</a><a href="resources/views/annunci.html?cat=Abbigliamento">Abbigliamento</a><a href="resources/views/annunci.html?cat=Arredamento">Arredamento</a><a href="resources/views/annunci.html?cat=Giardinaggio">Giardinaggio</a><a href="resources/views/annunci.html?cat=Musica">Musica</a>
+                <a href="resources/views/annunci.html?sort=asc" class="catnav__hot">Piccoli prezzi</a>
+            </div>
         </nav>
-        <button class="icon-btn" id="btnTheme" aria-label="Cambia tema"><i class="fa-solid fa-sun"></i></button>
-        <button class="icon-btn nav__burger" id="btnMenu" aria-label="Apri menu" aria-controls="navLinks" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
     </header>
 
-    <main id="top">
+    <main id="main">
 
-        <!-- HERO -->
-        <section class="hero">
-            <div class="hero__grid">
-                <div class="hero__copy">
-                    <p class="eyebrow reveal"><span class="dot"></span> <b data-total>—</b> annunci online adesso</p>
-                    <h1 class="hero__title reveal">
-                        Compra.<br>
-                        Vendi.<br>
-                        <em>Presto.</em>
-                    </h1>
-                    <p class="hero__lead reveal">Il marketplace dove un annuncio ci mette un minuto a nascere e un giorno a trovare casa. Niente fronzoli, solo affari.</p>
-                    <form class="quick-search reveal" id="quickSearch" action="resources/views/annunci.html" role="search">
-                        <label>
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input type="search" name="q" placeholder="Cosa stai cercando?" aria-label="Cerca un annuncio" autocomplete="off">
-                        </label>
-                        <button class="btn btn--primary" type="submit"><span>Cerca</span> <i class="fa-solid fa-arrow-right"></i></button>
-                    </form>
-                    <div class="popular reveal" id="popular"><span>Popolari:</span></div>
-                    <div class="hero__actions reveal">
-                        <a href="resources/views/annunci.html" class="btn btn--primary">Esplora gli annunci</a>
-                        <a href="#come" class="btn btn--ghost">Come funziona</a>
+        <!-- HERO SLIDER -->
+        <section class="hero" aria-roledescription="carosello" aria-label="In evidenza">
+            <div class="slider" id="slider">
+                <article class="slide is-active" aria-roledescription="diapositiva">
+                    <img src="resources/img/img/header.jpg" alt="" width="1000" height="700" fetchpriority="high" decoding="async">
+                    <div class="slide__txt">
+                        <span class="kicker">Il marketplace per tutti</span>
+                        <h1>Compra e vendi.<br>Presto.</h1>
+                        <p>Annunci nuovi ogni giorno e contatto diretto con il venditore.</p>
+                        <a class="btn btn--light" href="resources/views/annunci.html">Scopri gli annunci <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
                     </div>
-                </div>
-
-                <div class="hero__media reveal">
-                    <img src="resources/img/img/header.jpg" alt="Casa moderna con piscina" width="1600" height="686" fetchpriority="high" decoding="async">
-                    <div class="chip chip--a"><i class="fa-solid fa-bolt"></i> Pubblica in 60 secondi</div>
-                <div class="chip chip--b"><i class="fa-solid fa-comments"></i> Contatto diretto col venditore</div>
-                </div>
+                </article>
+                <article class="slide" aria-roledescription="diapositiva">
+                    <img src="resources/img/img/carousel-1.jpg" alt="" width="1000" height="1000" loading="lazy" decoding="async">
+                    <div class="slide__txt">
+                        <span class="kicker">In evidenza</span>
+                        <h2>Immobili</h2>
+                        <p>Case, appartamenti e locali dei venditori vicino a te.</p>
+                        <a class="btn btn--light" href="resources/views/annunci.html?cat=Immobili">Vedi gli immobili <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                    </div>
+                </article>
+                <article class="slide" aria-roledescription="diapositiva">
+                    <img src="resources/img/img/carousel-2.jpg" alt="" width="1000" height="1000" loading="lazy" decoding="async">
+                    <div class="slide__txt">
+                        <span class="kicker">Vendi con noi</span>
+                        <h2>Hai qualcosa da vendere?</h2>
+                        <p>Titolo, prezzo e una foto: il tuo annuncio è online in 60 secondi.</p>
+                        <a class="btn btn--light" href="resources/views/annunci.html?new=1">Pubblica un annuncio <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                    </div>
+                </article>
+                <button class="slider__nav slider__nav--prev" aria-label="Diapositiva precedente"><svg class="ic " aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <button class="slider__nav slider__nav--next" aria-label="Diapositiva successiva"><svg class="ic " aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+                <div class="slider__dots" id="sliderDots" role="tablist" aria-label="Scegli diapositiva"></div>
             </div>
         </section>
 
-        <!-- MARQUEE CATEGORIE -->
-        <div class="marquee" aria-hidden="true">
-            <div class="marquee__track">
-                <span>Elettronica</span><span>Motori</span><span>Sport</span><span>Immobili</span><span>Abbigliamento</span><span>Arredamento</span><span>Giardinaggio</span><span>Musica</span>
-                <span>Elettronica</span><span>Motori</span><span>Sport</span><span>Immobili</span><span>Abbigliamento</span><span>Arredamento</span><span>Giardinaggio</span><span>Musica</span>
-            </div>
-        </div>
-
-        <!-- NUMERI -->
-        <section class="stats">
-            <div class="stat reveal">
-                <span class="stat__n" data-stat="total">0</span>
-                <span class="stat__l">Annunci online</span>
-            </div>
-            <div class="stat reveal">
-                <span class="stat__n" data-stat="categories">0</span>
-                <span class="stat__l">Categorie</span>
-            </div>
-            <div class="stat reveal">
-                <span class="stat__n" data-stat="average" data-prefix="€ ">0</span>
-                <span class="stat__l">Prezzo medio</span>
-            </div>
+        <!-- VANTAGGI -->
+        <section class="usp" aria-label="Vantaggi">
+            <div class="usp__item"><svg class="ic " aria-hidden="true"><use href="#i-bolt"/></svg><div><b>Pubblica in 60 secondi</b><span>Titolo, prezzo e foto</span></div></div>
+            <div class="usp__item"><svg class="ic " aria-hidden="true"><use href="#i-chat"/></svg><div><b>Contatto diretto</b><span>Parli subito col venditore</span></div></div>
+            <div class="usp__item"><svg class="ic " aria-hidden="true"><use href="#i-heart"/></svg><div><b>Preferiti sempre con te</b><span>Salvati su ogni pagina</span></div></div>
+            <div class="usp__item"><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg><div><b>Compra in sicurezza</b><span>Incontri in luoghi pubblici</span></div></div>
         </section>
 
         <!-- CATEGORIE -->
-        <section class="section" id="categorie">
-            <div class="section__head reveal">
-                <div><span class="section__kicker">Categorie</span><h2>Cerca per <em>categoria</em></h2></div>
-            </div>
-            <div class="cats" id="categoryGrid"></div>
+        <section class="block" id="categorie">
+            <div class="block__head"><h2>Esplora per categoria</h2><a class="more" href="resources/views/annunci.html">Tutti gli annunci <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+            <div class="tiles" id="categoryGrid"></div>
         </section>
 
         <!-- ULTIMI ANNUNCI -->
-        <section class="section" id="annunci">
-            <div class="section__head reveal">
-                <div><span class="section__kicker">Novità</span><h2>Ultimi <em>annunci</em></h2></div>
-                <a href="resources/views/annunci.html" class="link">Tutti gli annunci <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-            <div class="cards" id="lastCardsWrapper">
-                <!-- riempito da home.js -->
+        <section class="block" id="annunci">
+            <div class="block__head"><h2>Ultimi annunci</h2><a class="more" href="resources/views/annunci.html">Vedi tutti <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+            <div class="rail" id="railNew">
+                <button class="rail__btn rail__btn--prev" aria-label="Scorri indietro"><svg class="ic " aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <div class="rail__track" id="lastCardsWrapper"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+                <button class="rail__btn rail__btn--next" aria-label="Scorri avanti"><svg class="ic " aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
             </div>
         </section>
 
-        <!-- PERCHE PRESTO -->
-        <section class="section" id="perche">
-            <div class="section__head reveal">
-                <div>
-                    <span class="section__kicker">Perché Presto</span>
-                    <h2>Fatto per <em>chi ha fretta</em></h2>
-                </div>
-            </div>
-            <div class="features">
-                <article class="feature reveal"><i class="fa-solid fa-bolt"></i><h3>Veloce</h3><p>Pubblichi in meno di un minuto e trovi quello che cerchi con ricerca e filtri istantanei.</p></article>
-                <article class="feature reveal"><i class="fa-solid fa-comments"></i><h3>Diretto</h3><p>Parli subito con il venditore, senza intermediari né passaggi inutili.</p></article>
-                <article class="feature reveal"><i class="fa-solid fa-heart"></i><h3>Sempre con te</h3><p>Salva i preferiti e ritrovali quando vuoi, su ogni pagina del sito.</p></article>
-                <article class="feature reveal"><i class="fa-solid fa-circle-half-stroke"></i><h3>Comodo da leggere</h3><p>Tema chiaro e scuro, pensato per mobile, tablet e desktop.</p></article>
+        <!-- BANNER -->
+        <section class="block banners">
+            <a class="banner" href="resources/views/annunci.html?new=1">
+                <img src="resources/img/img/call-to-action.jpg" alt="" width="1000" height="700" loading="lazy" decoding="async">
+                <div class="banner__txt"><span class="kicker">Vendi</span><h3>Trasforma ciò che non usi in denaro</h3><span class="btn btn--light btn--sm">Pubblica ora</span></div>
+            </a>
+            <a class="banner" href="resources/views/annunci.html?cat=Immobili">
+                <img src="resources/img/img/about.jpg" alt="" width="1000" height="1000" loading="lazy" decoding="async">
+                <div class="banner__txt"><span class="kicker">Casa</span><h3>Trova la tua prossima casa</h3><span class="btn btn--light btn--sm">Vedi gli immobili</span></div>
+            </a>
+        </section>
+
+        <!-- PICCOLI PREZZI -->
+        <section class="block" id="prezzi">
+            <div class="block__head"><h2>Piccoli prezzi</h2><a class="more" href="resources/views/annunci.html?sort=asc">Tutti i più economici <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+            <div class="rail" id="railCheap">
+                <button class="rail__btn rail__btn--prev" aria-label="Scorri indietro"><svg class="ic " aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <div class="rail__track" id="cheapCardsWrapper"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+                <button class="rail__btn rail__btn--next" aria-label="Scorri avanti"><svg class="ic " aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
             </div>
         </section>
 
         <!-- COME FUNZIONA -->
-        <section class="section" id="come">
-            <div class="section__head reveal">
-                <div><span class="section__kicker">Come funziona</span><h2>Tre passi. <em>Zero stress.</em></h2></div>
-            </div>
+        <section class="block" id="come">
+            <div class="block__head"><h2>Come funziona</h2></div>
             <div class="steps">
-                <article class="step reveal">
-                    <span class="step__n">01</span>
-                    <h3>Scatta</h3>
-                    <p>Una foto, un titolo, un prezzo. Il resto lo facciamo noi.</p>
-                </article>
-                <article class="step reveal">
-                    <span class="step__n">02</span>
-                    <h3>Pubblica</h3>
-                    <p>Il tuo annuncio è online in pochi secondi, visibile a migliaia di persone.</p>
-                </article>
-                <article class="step reveal">
-                    <span class="step__n">03</span>
-                    <h3>Incassa</h3>
-                    <p>Ricevi le offerte, scegli la migliore, chiudi l'affare. Presto.</p>
-                </article>
+                <article class="step"><span class="step__n">1</span><h3>Scatta</h3><p>Una foto, un titolo, un prezzo. Il resto lo facciamo noi.</p></article>
+                <article class="step"><span class="step__n">2</span><h3>Pubblica</h3><p>Il tuo annuncio è online in pochi secondi, visibile a tutti.</p></article>
+                <article class="step"><span class="step__n">3</span><h3>Incassa</h3><p>Ricevi le offerte, scegli la migliore e chiudi l'affare.</p></article>
             </div>
         </section>
 
         <!-- TEAM -->
-        <section class="section" id="team">
-            <div class="section__head reveal">
-                <div><span class="section__kicker">Il team</span><h2>Le persone <em>dietro</em></h2></div>
-            </div>
+        <section class="block" id="team">
+            <div class="block__head"><h2>Il team</h2></div>
             <div class="team">
-                <figure class="member reveal"><img src="resources/img/img/team-1.jpg" alt="Giulia Bianchi" loading="lazy"><figcaption><b>Giulia Bianchi</b><span>Fondatrice & CEO</span></figcaption></figure>
-                <figure class="member reveal"><img src="resources/img/img/team-2.jpg" alt="Marco Rossi" loading="lazy"><figcaption><b>Marco Rossi</b><span>Responsabile tecnico</span></figcaption></figure>
-                <figure class="member reveal"><img src="resources/img/img/team-3.jpg" alt="Sara Conti" loading="lazy"><figcaption><b>Sara Conti</b><span>Customer care</span></figcaption></figure>
-                <figure class="member reveal"><img src="resources/img/img/team-4.jpg" alt="Luca Ferri" loading="lazy"><figcaption><b>Luca Ferri</b><span>Marketing</span></figcaption></figure>
+                <figure class="member"><img src="resources/img/img/team-1.jpg" alt="Giulia Bianchi" width="300" height="300" loading="lazy" decoding="async"><figcaption><b>Giulia Bianchi</b><span>Fondatrice &amp; CEO</span></figcaption></figure>
+                <figure class="member"><img src="resources/img/img/team-2.jpg" alt="Marco Rossi" width="300" height="300" loading="lazy" decoding="async"><figcaption><b>Marco Rossi</b><span>Responsabile tecnico</span></figcaption></figure>
+                <figure class="member"><img src="resources/img/img/team-3.jpg" alt="Sara Conti" width="300" height="300" loading="lazy" decoding="async"><figcaption><b>Sara Conti</b><span>Customer care</span></figcaption></figure>
+                <figure class="member"><img src="resources/img/img/team-4.jpg" alt="Luca Ferri" width="300" height="300" loading="lazy" decoding="async"><figcaption><b>Luca Ferri</b><span>Marketing</span></figcaption></figure>
             </div>
         </section>
 
         <!-- NEWSLETTER -->
-        <section class="section">
-            <form class="newsletter reveal" id="newsletter">
-                <div>
-                    <h2>Gli affari migliori, <em>nella tua casella</em></h2>
-                    <p>Una mail a settimana con i nuovi annunci. Niente spam.</p>
-                </div>
+        <section class="block">
+            <form class="newsletter" id="newsletter">
+                <div><h2>Gli affari migliori nella tua casella</h2><p>Una mail a settimana con i nuovi annunci. Niente spam.</p></div>
                 <div class="newsletter__field">
-                    <input type="email" required placeholder="La tua email" aria-label="Email">
+                    <input class="field" type="email" required placeholder="La tua email" aria-label="Email">
                     <button class="btn btn--primary" type="submit">Iscrivimi</button>
                 </div>
             </form>
         </section>
-
-        <!-- CTA -->
-        <section class="cta reveal">
-            <h2>Hai qualcosa da <em>vendere?</em></h2>
-            <a href="resources/views/annunci.html?new=1" class="btn btn--dark">Inizia ora <i class="fa-solid fa-arrow-right"></i></a>
-        </section>
     </main>
 
     <footer class="footer">
-        <div class="footer__top">
-            <div class="footer__about">
-                <a href="#top" class="nav__brand">presto<span>.it</span></a>
-                <p>Il marketplace per comprare e vendere in modo semplice e veloce.</p>
+        <div class="footer__in">
+            <div class="footer__top">
+                <div class="footer__about">
+                    <a href="index.html" class="logo">presto<span>.it</span></a>
+                    <p>Il marketplace per comprare e vendere in modo semplice e veloce.</p>
+                    <div class="footer__social">
+                        <a href="#" aria-label="Facebook"><svg class="ic " aria-hidden="true"><use href="#i-facebook"/></svg></a>
+                        <a href="#" aria-label="Instagram"><svg class="ic " aria-hidden="true"><use href="#i-instagram"/></svg></a>
+                        <a href="#" aria-label="X"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></a>
+                    </div>
+                </div>
+                <nav class="footer__col" aria-label="Categorie">
+                    <h4>Categorie</h4>
+                    <a href="resources/views/annunci.html?cat=Elettronica">Elettronica</a><a href="resources/views/annunci.html?cat=Motori">Motori</a><a href="resources/views/annunci.html?cat=Sport">Sport</a><a href="resources/views/annunci.html?cat=Immobili">Immobili</a><a href="resources/views/annunci.html?cat=Abbigliamento">Abbigliamento</a>
+                </nav>
+                <nav class="footer__col" aria-label="Presto.it">
+                    <h4>Presto.it</h4>
+                    <a href="index.html">Home</a>
+                    <a href="resources/views/annunci.html">Annunci</a>
+                    <a href="resources/views/annunci.html?new=1">Vendi</a>
+                    <a href="index.html#team">Il team</a>
+                </nav>
+                <nav class="footer__col" aria-label="Assistenza">
+                    <h4>Assistenza</h4>
+                    <a href="mailto:info@presto.it">info@presto.it</a>
+                    <a href="index.html#come">Come funziona</a>
+                    <a href="#">Privacy</a>
+                    <a href="#">Termini di servizio</a>
+                    <a href="#">Cookie</a>
+                </nav>
             </div>
-            <nav class="footer__col" aria-label="Esplora">
-                <h4>Esplora</h4>
-                <a href="#top">Home</a>
-                <a href="resources/views/annunci.html">Annunci</a>
-                <a href="#categorie">Categorie</a>
-                <a href="#team">Team</a>
-            </nav>
-            <nav class="footer__col" aria-label="Assistenza">
-                <h4>Assistenza</h4>
-                <a href="mailto:info@presto.it">info@presto.it</a>
-                <a href="#come">Come funziona</a>
-            </nav>
-            <nav class="footer__col" aria-label="Informazioni legali">
-                <h4>Legale</h4>
-                <a href="#">Privacy</a>
-                <a href="#">Termini di servizio</a>
-                <a href="#">Cookie</a>
-            </nav>
-        </div>
-        <div class="footer__bottom">
-            <p>© <span data-year>2024</span> Presto.it — Tutti i diritti riservati</p>
-            <div class="footer__social">
-                <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-            </div>
+            <div class="footer__bottom"><p>© <span data-year>2024</span> Presto.it — Tutti i diritti riservati</p></div>
         </div>
     </footer>
 
-    <button class="to-top" id="toTop" aria-label="Torna su"><i class="fa-solid fa-arrow-up"></i></button>
+    <button class="to-top" id="toTop" aria-label="Torna su"><svg class="ic " aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+
     <script src="resources/js/common.js" defer></script>
     <script src="resources/js/home.js" defer></script>
 </body>

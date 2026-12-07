@@ -1,5 +1,5 @@
 // Service worker: rete prima, cache come ripiego (il sito resta consultabile offline)
-const CACHE = 'presto-v1';
+const CACHE = 'presto-v2';
 const SHELL = [
     './', 'index.html', 'annunci.json',
     'resources/css/home.css', 'resources/js/common.js', 'resources/js/home.js', 'resources/js/annunci.js',

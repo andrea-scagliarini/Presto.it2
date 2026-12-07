@@ -1,81 +1,80 @@
-// Logica condivisa da tutte le pagine: tema, menu mobile, comparsa allo scroll, torna su
+// Logica condivisa da tutte le pagine: tema, menu, ricerca con suggerimenti, preferiti, annunci utente, utilità
 
 const root = document.documentElement;
 const btnTheme = document.querySelector('#btnTheme');
+const SITE_BASE = document.querySelector('script[src$="common.js"]').src.replace('resources/js/common.js', '');
 
+// ---------- storage sicuro ----------
 function storageGet(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
 }
-
 function storageSet(key, value) {
     try { localStorage.setItem(key, value); } catch (e) {}
 }
 
-function setTheme(theme) {
-    root.dataset.theme = theme;
-    btnTheme.innerHTML = theme === 'dark'
-        ? '<i class="fa-solid fa-sun"></i>'
-        : '<i class="fa-solid fa-moon"></i>';
-    btnTheme.setAttribute('aria-label', theme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#090c0a' : '#f4f2ea';
-    storageSet('theme', theme);
+// ---------- icone (sprite SVG inline nella pagina) ----------
+function icon(name, cls = '') {
+    return `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 }
 
-// rispetta la preferenza del sistema se l'utente non ha ancora scelto
-const preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+// ---------- tema ----------
+function setTheme(theme) {
+    root.dataset.theme = theme;
+    btnTheme.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
+    btnTheme.setAttribute('aria-label', theme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#ffffff';
+    storageSet('theme', theme);
+}
+const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 setTheme(storageGet('theme') || preferred);
+btnTheme.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
-btnTheme.addEventListener('click', () => {
-    setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-});
-
-// menu mobile
+// ---------- menu mobile ----------
 const navLinks = document.querySelector('#navLinks');
 const btnMenu = document.querySelector('#btnMenu');
-
 function setMenu(open) {
     navLinks.classList.toggle('open', open);
     btnMenu.setAttribute('aria-expanded', open);
 }
-
 btnMenu.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
-navLinks.addEventListener('click', () => setMenu(false));
+navLinks.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
 
-// nav più compatta dopo lo scroll
+// voce di categoria attiva nel menu
+(function markActiveCategory() {
+    const cat = new URLSearchParams(location.search).get('cat');
+    navLinks.querySelectorAll('a').forEach((a) => {
+        const target = new URL(a.href).searchParams.get('cat');
+        if (cat && target === cat) a.classList.add('active');
+    });
+})();
+
+// ---------- header e torna su ----------
 const nav = document.querySelector('#nav');
 const toTop = document.querySelector('#toTop');
 window.addEventListener('scroll', () => {
-    nav.classList.toggle('nav--scrolled', window.scrollY > 40);
-    toTop.classList.toggle('show', window.scrollY > 600);
+    nav.classList.toggle('nav--scrolled', window.scrollY > 8);
+    toTop.classList.toggle('show', window.scrollY > 700);
 }, { passive: true });
-
 toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-// comparsa degli elementi allo scroll
+// ---------- comparsa allo scroll ----------
 const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
         if (entry.isIntersecting) {
-            const el = entry.target;
-            el.classList.add('in');
-            revealObserver.unobserve(el);
-            // a comparsa finita l'elemento torna libero di muoversi (effetto olografico)
-            setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.transitionDelay = ''; }, 1300);
+            entry.target.classList.add('in');
+            revealObserver.unobserve(entry.target);
         }
     });
-}, { threshold: 0.12 });
+}, { threshold: 0.1 });
 
 function observeReveals(scope = document) {
-    scope.querySelectorAll('.reveal:not(.in)').forEach((el, i) => {
-        el.style.transitionDelay = `${(i % 4) * 70}ms`;
-        revealObserver.observe(el);
-    });
+    scope.querySelectorAll('.reveal:not(.in)').forEach((el) => revealObserver.observe(el));
 }
-
 observeReveals();
 
-// preferiti condivisi tra le pagine
+// ---------- preferiti ----------
 function getFavorites() {
     try { return JSON.parse(storageGet('favorites')) || []; } catch (e) { return []; }
 }
@@ -89,27 +88,43 @@ function toggleFavorite(id) {
 }
 
 function updateFavCount() {
+    const n = getFavorites().length;
     document.querySelectorAll('[data-fav-count]').forEach((el) => {
-        const n = getFavorites().length;
         el.textContent = n;
         el.hidden = n === 0;
     });
 }
-
 updateFavCount();
+window.addEventListener('storage', (event) => { if (event.key === 'favorites') updateFavCount(); });
 
+// il cuore di qualsiasi scheda prodotto funziona allo stesso modo in tutte le pagine
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('.pcard__fav');
+    if (!button) return;
+    event.preventDefault();
+    const id = Number(button.closest('.pcard').dataset.id);
+    const on = toggleFavorite(id);
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-pressed', on);
+    button.classList.remove('pop');
+    void button.offsetWidth;
+    if (on) button.classList.add('pop');
+    toast(on ? 'Aggiunto ai preferiti' : 'Rimosso dai preferiti', 'heart');
+    document.dispatchEvent(new CustomEvent('favchange', { detail: { id, on } }));
+});
+
+// ---------- formattazione ----------
 function formatPrice(value) {
     return Number(value).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
 }
 
-// foto: resources/img/img/annunci/<id>.jpg per ogni annuncio, poi la foto della categoria
-// (resources/img/img/categories/<categoria>.jpg) e infine una foto generica
+// ---------- immagini ----------
+// foto dell'annuncio, poi foto della categoria, poi una foto generica
 function categorySlug(category) {
     return category.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
@@ -123,7 +138,6 @@ function imageSources(annuncio, imgBase) {
     ];
 }
 
-// assegna la prima foto disponibile a un <img>, scorrendo i ripieghi se una manca
 function setImage(img, annuncio, imgBase) {
     const sources = imageSources(annuncio, imgBase);
     let i = 0;
@@ -137,18 +151,34 @@ function setImage(img, annuncio, imgBase) {
     img.src = sources[0];
 }
 
-function itemImg(annuncio, imgBase) {
-    return `<img data-item="${annuncio.id}" alt="${escapeHtml(annuncio.name)}" width="400" height="300" loading="lazy" decoding="async">`;
-}
-
 function hydrateImages(scope, list, imgBase) {
     scope.querySelectorAll('img[data-item]').forEach((img) => {
-        setImage(img, list.find((a) => String(a.id) === img.dataset.item), imgBase);
+        const annuncio = list.find((a) => String(a.id) === img.dataset.item);
+        if (annuncio) setImage(img, annuncio, imgBase);
     });
 }
 
-// notifiche rapide (toast)
-function toast(message, icon = 'fa-circle-check') {
+// scheda prodotto condivisa (home e annunci)
+function productCard(a, favs, href, options = {}) {
+    const isFav = favs.includes(a.id);
+    return `
+        <article class="pcard" data-id="${a.id}">
+            <a class="pcard__media" href="${href}" aria-label="${escapeHtml(a.name)}, € ${formatPrice(a.price)}">
+                <img data-item="${a.id}" alt="${escapeHtml(a.name)}" width="400" height="400" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async">
+                ${a.own ? '<span class="pcard__own">Tuo</span>' : ''}
+                <span class="pcard__quick">Vedi dettagli</span>
+            </a>
+            <button class="pcard__fav ${isFav ? 'on' : ''}" aria-label="Salva nei preferiti" aria-pressed="${isFav}">${icon('heart')}</button>
+            <div class="pcard__info">
+                <span class="pcard__cat">${escapeHtml(a.category)}</span>
+                <h3 class="pcard__name">${escapeHtml(a.name)}</h3>
+                <p class="pcard__price">€ ${formatPrice(a.price)}</p>
+            </div>
+        </article>`;
+}
+
+// ---------- toast ----------
+function toast(message, iconName = 'check') {
     let box = document.querySelector('.toasts');
     if (!box) {
         box = document.createElement('div');
@@ -158,7 +188,7 @@ function toast(message, icon = 'fa-circle-check') {
     }
     const el = document.createElement('div');
     el.className = 'toast';
-    el.innerHTML = `<i class="fa-solid ${icon}"></i> ${escapeHtml(message)}`;
+    el.innerHTML = `${icon(iconName)} ${escapeHtml(message)}`;
     box.appendChild(el);
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2400);
 }
@@ -174,23 +204,26 @@ function trapFocus(container, event) {
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 }
 
-// anno corrente nel footer
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
 // ---------- annunci pubblicati dall'utente (salvati nel browser) ----------
 function getUserAds() {
     try { return JSON.parse(storageGet('userAds')) || []; } catch (e) { return []; }
 }
-
 function saveUserAds(ads) {
     storageSet('userAds', JSON.stringify(ads));
 }
 
-// annunci del sito + quelli pubblicati dall'utente (più recenti per primi)
-function loadAnnunci(url) {
-    return fetch(url)
-        .then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
-        .then((json) => [...getUserAds().slice().reverse(), ...json.map((a) => ({ ...a, id: Number(a.id) }))]);
+// annunci del sito + quelli dell'utente (più recenti per primi); una sola richiesta per pagina
+let annunciPromise = null;
+function loadAnnunci(url = `${SITE_BASE}annunci.json`) {
+    if (!annunciPromise) {
+        annunciPromise = fetch(url)
+            .then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
+            .then((json) => [...getUserAds().slice().reverse().map((a) => ({ ...a, own: true })), ...json.map((a) => ({ ...a, id: Number(a.id) }))])
+            .catch((error) => { annunciPromise = null; throw error; });
+    }
+    return annunciPromise;
 }
 
 // ridimensiona una foto scelta dall'utente così occupa poco spazio nel browser
@@ -215,209 +248,71 @@ function readPhoto(file, maxSide = 720) {
     });
 }
 
-// i preferiti restano allineati tra schede aperte
-window.addEventListener('storage', (event) => { if (event.key === 'favorites') updateFavCount(); });
+// ---------- ricerca nell'header con suggerimenti ----------
+(function initSearch() {
+    const form = document.querySelector('#siteSearchForm');
+    const input = document.querySelector('#siteSearch');
+    const list = document.querySelector('#suggest');
+    if (!form) return;
+    const listingUrl = new URL(form.getAttribute('action'), location.href).href;
+    let active = -1;
+    let rows = [];
 
-// service worker: sito installabile e utilizzabile offline
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => {
-        const base = document.querySelector('script[src$="common.js"]').src.replace('resources/js/common.js', '');
-        navigator.serviceWorker.register(`${base}sw.js`).catch(() => {});
-    });
-}
-
-// ---------- movimento sobrio: lieve inclinazione, riflesso morbido e parallasse minima ----------
-(function initHolo() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SELECTOR = '.card, .cat, .member, .hero__media';
-    let current = null;
-    let frame = 0;
-
-    function fxHost(el) {
-        const host = el.querySelector(':scope > .card__img') || el;
-        if (!host.querySelector(':scope > .holo-fx')) {
-            const fx = document.createElement('span');
-            fx.className = 'holo-fx';
-            fx.setAttribute('aria-hidden', 'true');
-            host.appendChild(fx);
-        }
-        return host;
-    }
-
-    function release() {
-        if (!current) return;
-        const el = current;
-        current = null;
-        cancelAnimationFrame(frame);
-        el.classList.remove('holo-active');
-        ['--rx', '--ry', '--tx', '--ty'].forEach((v) => el.style.setProperty(v, '0'));
-        el.style.setProperty('--rx', '0deg');
-        el.style.setProperty('--ry', '0deg');
-    }
-
-    document.addEventListener('pointermove', (event) => {
-        const el = event.target.closest ? event.target.closest(SELECTOR) : null;
-        if (el !== current) {
-            release();
-            if (el) {
-                current = el;
-                el._host = fxHost(el);
-                el.classList.add('holo-active');
-            }
-        }
-        if (!current) return;
-        const target = current;
-        const { clientX, clientY } = event;
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-            const r = target.getBoundingClientRect();
-            const x = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-            const y = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
-            const max = target.matches('.hero__media, .modal__media') ? 1.2 : 3;
-            const h = target._host.getBoundingClientRect();
-            const hx = Math.min(1, Math.max(0, (clientX - h.left) / h.width));
-            const hy = Math.min(1, Math.max(0, (clientY - h.top) / h.height));
-            const st = target.style;
-            st.setProperty('--rx', `${((0.5 - y) * max * 2).toFixed(2)}deg`);
-            st.setProperty('--ry', `${((x - 0.5) * max * 2).toFixed(2)}deg`);
-            st.setProperty('--tx', ((x - 0.5) * 2).toFixed(3));
-            st.setProperty('--ty', ((y - 0.5) * 2).toFixed(3));
-            st.setProperty('--mx', `${(hx * 100).toFixed(1)}%`);
-            st.setProperty('--my', `${(hy * 100).toFixed(1)}%`);
-            st.setProperty('--bx', `${(hx * 100).toFixed(1)}%`);
-            st.setProperty('--by', `${(hy * 100).toFixed(1)}%`);
-        });
-    }, { passive: true });
-
-    document.addEventListener('pointerleave', release);
-    document.addEventListener('pointerup', (event) => { if (event.pointerType === 'touch') release(); });
-    document.addEventListener('scroll', () => { if (current && window.matchMedia('(pointer: coarse)').matches) release(); }, { passive: true });
-})();
-
-// ---------- barra di avanzamento ----------
-(function initFx() {
-    const bar = document.createElement('div');
-    bar.className = 'progress';
-    bar.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(bar);
-    const update = () => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-})();
-
-// ---------- ricerca rapida (Ctrl/Cmd + K) ----------
-(function initPalette() {
-    const base = document.querySelector('script[src$="common.js"]').src.replace('resources/js/common.js', '');
-    let box = null;
-    let input;
-    let list;
-    let items = [];
-    let active = 0;
-    let ads = null;
-    let lastFocus = null;
-
-    const pages = () => [
-        { icon: 'fa-house', label: 'Home', hint: 'Pagina', run: () => { location.href = `${base}index.html`; } },
-        { icon: 'fa-list', label: 'Tutti gli annunci', hint: 'Pagina', run: () => { location.href = `${base}resources/views/annunci.html`; } },
-        { icon: 'fa-heart', label: 'I miei preferiti', hint: 'Pagina', run: () => { location.href = `${base}resources/views/annunci.html?fav=1`; } },
-        { icon: 'fa-plus', label: 'Pubblica un annuncio', hint: 'Azione', run: () => { location.href = `${base}resources/views/annunci.html?new=1`; } },
-        { icon: 'fa-circle-half-stroke', label: 'Cambia tema', hint: 'Azione', run: () => btnTheme.click() },
-    ];
-
-    function build() {
-        box = document.createElement('div');
-        box.className = 'palette';
-        box.setAttribute('role', 'dialog');
-        box.setAttribute('aria-modal', 'true');
-        box.setAttribute('aria-label', 'Ricerca rapida');
-        box.innerHTML = `
-            <div class="palette__box">
-                <label class="palette__search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input class="palette__input" placeholder="Cerca annunci, categorie, pagine…" aria-label="Ricerca rapida" autocomplete="off"></label>
-                <ul class="palette__list" role="listbox"></ul>
-                <div class="palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviga</span><span><kbd>↵</kbd> apri</span><span><kbd>esc</kbd> chiudi</span></div>
-            </div>`;
-        document.body.appendChild(box);
-        input = box.querySelector('input');
-        list = box.querySelector('ul');
-        input.addEventListener('input', () => { active = 0; draw(); });
-        box.addEventListener('click', (event) => {
-            if (event.target === box) close();
-            const li = event.target.closest('li');
-            if (li) pick(Number(li.dataset.i));
-        });
-        box.addEventListener('pointermove', (event) => {
-            const li = event.target.closest('li');
-            if (li && Number(li.dataset.i) !== active) { active = Number(li.dataset.i); mark(); }
-        });
-    }
-
-    function draw() {
-        const q = input.value.trim().toLowerCase();
-        const found = (ads || []).filter((a) => !q || a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)).slice(0, q ? 8 : 4)
-            .map((a) => ({ icon: 'fa-tag', label: a.name, hint: `${a.category} · € ${formatPrice(a.price)}`, run: () => { location.href = `${base}resources/views/annunci.html?item=${a.id}`; } }));
-        const nav = pages().filter((p) => !q || p.label.toLowerCase().includes(q));
-        items = [...found, ...nav];
-        list.innerHTML = items.length
-            ? items.map((it, i) => `<li role="option" data-i="${i}"><i class="fa-solid ${it.icon}" aria-hidden="true"></i><span>${escapeHtml(it.label)}</span><small>${escapeHtml(it.hint)}</small></li>`).join('')
-            : '<li class="palette__none">Nessun risultato</li>';
-        mark();
+    function close() {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        active = -1;
     }
 
     function mark() {
-        list.querySelectorAll('li[data-i]').forEach((li) => {
-            const on = Number(li.dataset.i) === active;
-            li.classList.toggle('on', on);
-            li.setAttribute('aria-selected', on);
-            if (on) li.scrollIntoView({ block: 'nearest' });
+        list.querySelectorAll('li').forEach((li, i) => {
+            li.classList.toggle('on', i === active);
+            li.setAttribute('aria-selected', i === active);
         });
     }
 
-    function pick(i) { const it = items[i]; if (it) { close(); it.run(); } }
-
-    function open() {
-        if (!box) build();
-        lastFocus = document.activeElement;
-        box.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        input.value = '';
-        active = 0;
-        draw();
-        input.focus();
-        if (!ads) loadAnnunci(`${base}annunci.json`).then((list2) => { ads = list2; draw(); }).catch(() => { ads = []; });
+    function draw(ads) {
+        const q = input.value.trim().toLowerCase();
+        if (!q) { close(); return; }
+        const found = ads.filter((a) => a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)).slice(0, 6);
+        rows = [
+            ...found.map((a) => ({ html: `${icon('tag')}<span>${escapeHtml(a.name)}</span><small>${escapeHtml(a.category)} · € ${formatPrice(a.price)}</small>`, href: `${listingUrl}?item=${a.id}` })),
+            { html: `${icon('search')}<span>Cerca “${escapeHtml(input.value.trim())}” in tutti gli annunci</span>`, href: `${listingUrl}?q=${encodeURIComponent(input.value.trim())}`, all: true },
+        ];
+        list.innerHTML = rows.map((r, i) => `<li role="option" data-i="${i}" class="${r.all ? 'hsearch__all' : ''}">${r.html}</li>`).join('');
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        active = -1;
     }
 
-    function close() {
-        if (!box || !box.classList.contains('open')) return;
-        box.classList.remove('open');
-        document.body.style.overflow = '';
-        if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
-    }
+    input.addEventListener('input', () => { loadAnnunci().then(draw).catch(close); });
+    input.addEventListener('focus', () => { if (input.value.trim()) loadAnnunci().then(draw).catch(close); });
+    input.addEventListener('keydown', (event) => {
+        if (list.hidden) return;
+        if (event.key === 'ArrowDown') { event.preventDefault(); active = (active + 1) % rows.length; mark(); }
+        else if (event.key === 'ArrowUp') { event.preventDefault(); active = (active - 1 + rows.length) % rows.length; mark(); }
+        else if (event.key === 'Enter' && active >= 0) { event.preventDefault(); location.href = rows[active].href; }
+        else if (event.key === 'Escape') close();
+    });
+    list.addEventListener('mousedown', (event) => {
+        const li = event.target.closest('li');
+        if (li) { event.preventDefault(); location.href = rows[Number(li.dataset.i)].href; }
+    });
+    document.addEventListener('click', (event) => { if (!form.contains(event.target)) close(); });
+    form.addEventListener('submit', close);
 
+    // "/" porta il focus sulla ricerca
     document.addEventListener('keydown', (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-            event.preventDefault();
-            box && box.classList.contains('open') ? close() : open();
-            return;
-        }
-        if (!box || !box.classList.contains('open')) return;
-        if (event.key === 'Escape') close();
-        else if (event.key === 'ArrowDown') { event.preventDefault(); active = (active + 1) % Math.max(items.length, 1); mark(); }
-        else if (event.key === 'ArrowUp') { event.preventDefault(); active = (active - 1 + items.length) % Math.max(items.length, 1); mark(); }
-        else if (event.key === 'Enter') { event.preventDefault(); pick(active); }
-        else if (event.key === 'Tab') event.preventDefault();
-    }, true);
-
-    // pulsante nella barra di navigazione
-    const button = document.createElement('button');
-    button.className = 'icon-btn';
-    button.setAttribute('aria-label', 'Ricerca rapida (Ctrl K)');
-    button.title = 'Ricerca rapida (Ctrl K)';
-    button.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i>';
-    button.addEventListener('click', open);
-    btnTheme.before(button);
+        if (event.key !== '/' || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+        if (document.querySelector('.modal.open')) return;
+        event.preventDefault();
+        input.focus();
+    });
 })();
+
+// ---------- service worker: sito installabile e utilizzabile offline ----------
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register(`${SITE_BASE}sw.js`).catch(() => {});
+    });
+}
