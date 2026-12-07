@@ -6,7 +6,10 @@
     <title>Presto.it — Compra e vendi, presto.</title>
     <meta name="description" content="Presto.it: il marketplace per comprare e vendere elettronica, motori, sport, immobili e molto altro. Pubblica un annuncio in pochi secondi.">
     <meta name="theme-color" content="#0a0d0b">
+    <link rel="manifest" href="manifest.webmanifest">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:site_name" content="Presto.it">
     <meta property="og:title" content="Presto.it — Compra e vendi, presto.">
     <meta property="og:description" content="Il marketplace per comprare e vendere in modo semplice e veloce.">
     <meta property="og:image" content="resources/img/img/header.jpg">
@@ -17,6 +20,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="resources/css/home.css">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Presto.it","description":"Il marketplace per comprare e vendere in modo semplice e veloce.","inLanguage":"it","potentialAction":{"@type":"SearchAction","target":"resources/views/annunci.html?q={search_term_string}","query-input":"required name=search_term_string"}}
+    </script>
 </head>
 <body>
     <a href="#top" class="skip">Vai al contenuto</a>
@@ -30,7 +36,7 @@
             <a href="#come">Come funziona</a>
             <a href="#team">Team</a>
             <a href="resources/views/annunci.html?fav=1"><i class="fa-solid fa-heart"></i> Preferiti <span class="badge" data-fav-count hidden>0</span></a>
-            <a href="resources/views/annunci.html" class="nav__cta">Vedi tutti <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="resources/views/annunci.html?new=1" class="nav__cta"><i class="fa-solid fa-plus"></i> Vendi</a>
         </nav>
         <button class="icon-btn" id="btnTheme" aria-label="Cambia tema"><i class="fa-solid fa-sun"></i></button>
         <button class="icon-btn nav__burger" id="btnMenu" aria-label="Apri menu" aria-controls="navLinks" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
@@ -184,7 +190,7 @@
         <!-- CTA -->
         <section class="cta reveal">
             <h2>Hai qualcosa da <em>vendere?</em></h2>
-            <a href="resources/views/annunci.html" class="btn btn--dark">Inizia ora <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="resources/views/annunci.html?new=1" class="btn btn--dark">Inizia ora <i class="fa-solid fa-arrow-right"></i></a>
         </section>
     </main>
 

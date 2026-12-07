@@ -114,6 +114,7 @@ function cardHtml(a, favs) {
         <div class="card__img">
             ${itemImg(a)}
             <span class="card__tag">${escapeHtml(a.category)}</span>
+            ${a.own ? '<span class="card__own">Tuo</span>' : ''}
         </div>
         <div class="card__body">
             <h3 class="card__title">${escapeHtml(a.name)}</h3>
@@ -191,6 +192,7 @@ function fillModal(annuncio) {
     document.querySelector('#modalTitle').textContent = annuncio.name;
     document.querySelector('#modalPrice').textContent = `€ ${formatPrice(annuncio.price)}`;
     syncModalFav();
+    document.querySelector('#modalDelete').hidden = !annuncio.own;
 
     // altri annunci della stessa categoria
     const related = data.filter((a) => a.category === annuncio.category && a.id !== annuncio.id).slice(0, 3);
@@ -303,6 +305,11 @@ document.querySelector('#modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
 
 document.addEventListener('keydown', (event) => {
+    if (sellModal.classList.contains('open')) {
+        if (event.key === 'Escape') closeSell();
+        else trapFocus(sellModal, event);
+        return;
+    }
     if (modal.classList.contains('open')) {
         if (event.key === 'Escape') closeModal();
         else if (event.key === 'ArrowLeft') step(-1);
@@ -317,6 +324,108 @@ document.addEventListener('keydown', (event) => {
         wordInput.focus();
     }
 });
+
+// ---------- pubblica annuncio ----------
+const sellModal = document.querySelector('#sellModal');
+const sellForm = document.querySelector('#sellForm');
+const sellPhoto = document.querySelector('#sellPhoto');
+const sellPreview = document.querySelector('#sellPreview');
+const sellPhotoText = document.querySelector('#sellPhotoText');
+let photoData = null;
+
+function openSell() {
+    lastFocus = document.activeElement;
+    const select = document.querySelector('#sellCategory');
+    if (!select.options.length) {
+        const cats = [...new Set(data.map((a) => a.category))].sort((a, b) => a.localeCompare(b, 'it'));
+        select.innerHTML = cats.map((c) => `<option>${escapeHtml(c)}</option>`).join('');
+    }
+    sellModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    sellForm.elements.name.focus();
+}
+
+function closeSell() {
+    if (!sellModal.classList.contains('open')) return;
+    sellModal.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+
+function resetSell() {
+    sellForm.reset();
+    photoData = null;
+    sellPreview.hidden = true;
+    sellPhotoText.hidden = false;
+    sellForm.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
+}
+
+document.querySelector('#btnSell').addEventListener('click', (event) => { event.preventDefault(); openSell(); });
+document.querySelector('#sellClose').addEventListener('click', closeSell);
+sellModal.addEventListener('click', (event) => { if (event.target === sellModal) closeSell(); });
+
+sellPhoto.addEventListener('change', async () => {
+    const file = sellPhoto.files[0];
+    if (!file) return;
+    try {
+        photoData = await readPhoto(file);
+        sellPreview.src = photoData;
+        sellPreview.hidden = false;
+        sellPhotoText.hidden = true;
+    } catch (e) {
+        toast('Foto non valida', 'fa-triangle-exclamation');
+    }
+});
+
+sellForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = sellForm.elements.name.value.trim();
+    const price = Number(sellForm.elements.price.value);
+    const errors = {
+        name: name.length < 3 ? 'Inserisci un titolo di almeno 3 caratteri.' : '',
+        price: !(price > 0) ? 'Inserisci un prezzo maggiore di zero.' : '',
+    };
+    Object.entries(errors).forEach(([key, text]) => { sellForm.querySelector(`[data-err="${key}"]`).textContent = text; });
+    if (errors.name || errors.price) {
+        sellForm.querySelector(errors.name ? '[name="name"]' : '[name="price"]').focus();
+        return;
+    }
+
+    const ad = { id: Date.now(), name, category: sellForm.elements.category.value, price: price.toFixed(2), own: true };
+    if (photoData) ad.photo = photoData;
+    saveUserAds([...getUserAds(), ad]);
+    data = [ad, ...data];
+    refreshBounds(true);
+    closeSell();
+    resetSell();
+    state.category = 'All';
+    state.word = '';
+    render();
+    toast('Annuncio pubblicato!', 'fa-bolt');
+});
+
+document.querySelector('#modalDelete').addEventListener('click', () => {
+    if (!confirm('Eliminare questo annuncio?')) return;
+    saveUserAds(getUserAds().filter((a) => a.id !== openedId));
+    data = data.filter((a) => a.id !== openedId);
+    closeModal();
+    refreshBounds(false);
+    render();
+    toast('Annuncio eliminato', 'fa-trash');
+});
+
+// ricalcola prezzo massimo e filtri dopo una modifica all'elenco
+function refreshBounds(keepAtMax) {
+    const atMax = keepAtMax || state.maxPrice >= maxAvailable;
+    maxAvailable = Math.ceil(Math.max(...data.map((a) => Number(a.price))));
+    inputRange.max = maxAvailable;
+    inputRange.step = Math.max(1, Math.round(maxAvailable / 200));
+    if (atMax || state.maxPrice > maxAvailable) state.maxPrice = maxAvailable;
+    inputRange.value = state.maxPrice;
+    buildChips([...new Set(data.map((a) => a.category))].sort((a, b) => a.localeCompare(b, 'it')));
+    const select = document.querySelector('#sellCategory');
+    select.innerHTML = '';
+}
 
 // ---------- controlli ----------
 let debounce;
@@ -345,10 +454,9 @@ window.addEventListener('scroll', () => {
 readUrl();
 const requestedItem = Number(new URLSearchParams(location.search).get('item')) || null;
 
-fetch('../../annunci.json')
-    .then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
-    .then((json) => {
-        data = json.map((a) => ({ ...a, id: Number(a.id) }));
+loadAnnunci('../../annunci.json')
+    .then((list) => {
+        data = list;
         maxAvailable = Math.ceil(Math.max(...data.map((a) => Number(a.price))));
         inputRange.max = maxAvailable;
         inputRange.step = Math.max(1, Math.round(maxAvailable / 200));
@@ -360,6 +468,7 @@ fetch('../../annunci.json')
 
         // link diretto a un annuncio (?item=ID)
         if (requestedItem) openModal(findAnnuncio(requestedItem));
+        else if (new URLSearchParams(location.search).get('new') === '1') { openSell(); history.replaceState(null, '', location.pathname); }
     })
     .catch(() => {
         cardsWrapper.setAttribute('aria-busy', 'false');

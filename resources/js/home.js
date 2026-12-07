@@ -63,9 +63,7 @@ function shuffle(array) {
     return copy;
 }
 
-fetch('annunci.json')
-    .then((response) => { if (!response.ok) throw new Error(response.status); return response; })
-    .then((response) => response.json())
+loadAnnunci('annunci.json')
     .then((data) => {
         setStats(data);
 

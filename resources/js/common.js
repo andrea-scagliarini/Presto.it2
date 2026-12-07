@@ -113,6 +113,7 @@ function categorySlug(category) {
 
 function imageSources(annuncio, imgBase) {
     return [
+        ...(annuncio.photo ? [annuncio.photo] : []),
         `${imgBase}annunci/${annuncio.id}.jpg`,
         `${imgBase}categories/${categorySlug(annuncio.category)}.jpg`,
         `${imgBase}property-${(annuncio.id % 6) + 1}.jpg`,
@@ -172,3 +173,52 @@ function trapFocus(container, event) {
 
 // anno corrente nel footer
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+// ---------- annunci pubblicati dall'utente (salvati nel browser) ----------
+function getUserAds() {
+    try { return JSON.parse(storageGet('userAds')) || []; } catch (e) { return []; }
+}
+
+function saveUserAds(ads) {
+    storageSet('userAds', JSON.stringify(ads));
+}
+
+// annunci del sito + quelli pubblicati dall'utente (più recenti per primi)
+function loadAnnunci(url) {
+    return fetch(url)
+        .then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
+        .then((json) => [...getUserAds().slice().reverse(), ...json.map((a) => ({ ...a, id: Number(a.id) }))]);
+}
+
+// ridimensiona una foto scelta dall'utente così occupa poco spazio nel browser
+function readPhoto(file, maxSide = 720) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// i preferiti restano allineati tra schede aperte
+window.addEventListener('storage', (event) => { if (event.key === 'favorites') updateFavCount(); });
+
+// service worker: sito installabile e utilizzabile offline
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+        const base = document.querySelector('script[src$="common.js"]').src.replace('resources/js/common.js', '');
+        navigator.serviceWorker.register(`${base}sw.js`).catch(() => {});
+    });
+}

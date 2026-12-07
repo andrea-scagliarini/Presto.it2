@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="manifest" href="../../manifest.webmanifest">
     <link rel="stylesheet" href="../css/home.css">
 </head>
 <body>
@@ -23,7 +24,7 @@
             <a href="annunci.html" class="active">Annunci</a>
             <a href="../../index.html#team">Team</a>
             <a href="annunci.html?fav=1">Preferiti <span class="badge" data-fav-count hidden>0</span></a>
-            <a href="../../index.html#annunci" class="nav__cta">Novità <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="?new=1" class="nav__cta" id="btnSell"><i class="fa-solid fa-plus"></i> Vendi</a>
         </nav>
         <button class="icon-btn" id="btnTheme" aria-label="Cambia tema"><i class="fa-solid fa-sun"></i></button>
         <button class="icon-btn nav__burger" id="btnMenu" aria-label="Apri menu" aria-controls="navLinks" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
@@ -92,6 +93,7 @@
                     <button class="btn btn--primary" id="modalContact"><i class="fa-solid fa-envelope"></i> Contatta</button>
                     <button class="btn btn--ghost" id="modalFav" aria-pressed="false"><i class="fa-solid fa-heart"></i> Salva</button>
                     <button class="btn btn--ghost" id="modalShare" aria-label="Copia link"><i class="fa-solid fa-link"></i></button>
+                    <button class="btn btn--ghost" id="modalDelete" aria-label="Elimina annuncio" hidden><i class="fa-solid fa-trash"></i></button>
                 </div>
                 <div class="related" id="related" hidden>
                     <h4>Altri in questa categoria</h4>
@@ -99,6 +101,35 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- pubblica annuncio -->
+    <div class="modal" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
+        <form class="sell" id="sellForm" novalidate>
+            <button type="button" class="icon-btn modal__close" id="sellClose" aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="sellTitle">Pubblica un <em>annuncio</em></h3>
+            <p class="sell__hint">L'annuncio viene salvato in questo browser. Ci metti meno di un minuto.</p>
+
+            <label class="sell__row">Titolo
+                <input class="field" name="name" maxlength="60" required placeholder="Es. Bicicletta da corsa">
+                <small class="sell__err" data-err="name"></small>
+            </label>
+            <div class="sell__split">
+                <label class="sell__row">Categoria
+                    <select class="field" name="category" id="sellCategory" required></select>
+                </label>
+                <label class="sell__row">Prezzo (€)
+                    <input class="field" name="price" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="0,00">
+                    <small class="sell__err" data-err="price"></small>
+                </label>
+            </div>
+            <label class="sell__photo">
+                <input type="file" name="photo" accept="image/*" id="sellPhoto">
+                <img id="sellPreview" alt="" hidden>
+                <span id="sellPhotoText"><i class="fa-solid fa-camera"></i> Aggiungi una foto (facoltativa)</span>
+            </label>
+            <button class="btn btn--primary" type="submit"><i class="fa-solid fa-bolt"></i> Pubblica ora</button>
+        </form>
     </div>
 
     <footer class="footer">

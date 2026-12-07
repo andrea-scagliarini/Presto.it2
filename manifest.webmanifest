@@ -1,0 +1,14 @@
+{
+    "name": "Presto.it — Compra e vendi, presto.",
+    "short_name": "Presto.it",
+    "description": "Il marketplace per comprare e vendere in modo semplice e veloce.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#090c0a",
+    "theme_color": "#090c0a",
+    "lang": "it",
+    "icons": [
+        { "src": "resources/img/img/favicon.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+    ]
+}
