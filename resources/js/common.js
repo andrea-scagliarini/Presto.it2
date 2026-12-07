@@ -276,7 +276,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
             const r = target.getBoundingClientRect();
             const x = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
             const y = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
-            const max = target.matches('.hero__media, .modal__media') ? 4 : 9;
+            const max = target.matches('.hero__media, .modal__media') ? 7 : 15;
             const h = target._host.getBoundingClientRect();
             const hx = Math.min(1, Math.max(0, (clientX - h.left) / h.width));
             const hy = Math.min(1, Math.max(0, (clientY - h.top) / h.height));
