@@ -10,7 +10,7 @@ function countUp(el) {
 
     function tick(now) {
         const p = Math.min((now - start) / duration, 1);
-        el.textContent = prefix + Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+        el.textContent = prefix + Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('it-IT') + suffix;
         if (p < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);

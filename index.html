@@ -46,34 +46,34 @@
 
         <!-- HERO -->
         <section class="hero">
-            <p class="eyebrow reveal"><span class="dot"></span> <b data-total>—</b> annunci online adesso</p>
-            <h1 class="hero__title reveal">
-                Compra.<br>
-                Vendi.<br>
-                <em>Presto.</em>
-            </h1>
-            <div class="hero__row reveal">
-                <div class="hero__left">
-                    <p class="hero__lead">Il marketplace dove un annuncio ci mette un minuto a nascere e un giorno a trovare casa. Niente fronzoli, solo affari.</p>
-                    <form class="quick-search" id="quickSearch" action="resources/views/annunci.html" role="search">
+            <div class="hero__grid">
+                <div class="hero__copy">
+                    <p class="eyebrow reveal"><span class="dot"></span> <b data-total>—</b> annunci online adesso</p>
+                    <h1 class="hero__title reveal">
+                        Compra.<br>
+                        Vendi.<br>
+                        <em>Presto.</em>
+                    </h1>
+                    <p class="hero__lead reveal">Il marketplace dove un annuncio ci mette un minuto a nascere e un giorno a trovare casa. Niente fronzoli, solo affari.</p>
+                    <form class="quick-search reveal" id="quickSearch" action="resources/views/annunci.html" role="search">
                         <label>
                             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                             <input type="search" name="q" placeholder="Cosa stai cercando?" aria-label="Cerca un annuncio" autocomplete="off">
                         </label>
                         <button class="btn btn--primary" type="submit"><span>Cerca</span> <i class="fa-solid fa-arrow-right"></i></button>
                     </form>
-                    <div class="popular" id="popular"><span>Popolari:</span></div>
+                    <div class="popular reveal" id="popular"><span>Popolari:</span></div>
+                    <div class="hero__actions reveal">
+                        <a href="resources/views/annunci.html" class="btn btn--primary">Esplora gli annunci</a>
+                        <a href="#come" class="btn btn--ghost">Come funziona</a>
+                    </div>
                 </div>
-                <div class="hero__actions">
-                    <a href="resources/views/annunci.html" class="btn btn--primary">Esplora gli annunci</a>
-                    <a href="#come" class="btn btn--ghost">Come funziona</a>
-                </div>
-            </div>
 
-            <div class="hero__media reveal">
-                <img src="resources/img/img/header.jpg" alt="Casa moderna con piscina" width="1600" height="686" fetchpriority="high" decoding="async">
-                <div class="chip chip--a"><i class="fa-solid fa-bolt"></i> Pubblica in 60 secondi</div>
+                <div class="hero__media reveal">
+                    <img src="resources/img/img/header.jpg" alt="Casa moderna con piscina" width="1600" height="686" fetchpriority="high" decoding="async">
+                    <div class="chip chip--a"><i class="fa-solid fa-bolt"></i> Pubblica in 60 secondi</div>
                 <div class="chip chip--b"><i class="fa-solid fa-comments"></i> Contatto diretto col venditore</div>
+                </div>
             </div>
         </section>
 
@@ -104,7 +104,7 @@
         <!-- CATEGORIE -->
         <section class="section" id="categorie">
             <div class="section__head reveal">
-                <h2>Cerca per <em>categoria</em></h2>
+                <div><span class="section__kicker">Categorie</span><h2>Cerca per <em>categoria</em></h2></div>
             </div>
             <div class="cats" id="categoryGrid"></div>
         </section>
@@ -112,7 +112,7 @@
         <!-- ULTIMI ANNUNCI -->
         <section class="section" id="annunci">
             <div class="section__head reveal">
-                <h2>Ultimi <em>annunci</em></h2>
+                <div><span class="section__kicker">Novità</span><h2>Ultimi <em>annunci</em></h2></div>
                 <a href="resources/views/annunci.html" class="link">Tutti gli annunci <i class="fa-solid fa-arrow-right"></i></a>
             </div>
             <div class="cards" id="lastCardsWrapper">
@@ -139,7 +139,7 @@
         <!-- COME FUNZIONA -->
         <section class="section" id="come">
             <div class="section__head reveal">
-                <h2>Tre passi. <em>Zero stress.</em></h2>
+                <div><span class="section__kicker">Come funziona</span><h2>Tre passi. <em>Zero stress.</em></h2></div>
             </div>
             <div class="steps">
                 <article class="step reveal">
@@ -163,7 +163,7 @@
         <!-- TEAM -->
         <section class="section" id="team">
             <div class="section__head reveal">
-                <h2>Le persone <em>dietro</em></h2>
+                <div><span class="section__kicker">Il team</span><h2>Le persone <em>dietro</em></h2></div>
             </div>
             <div class="team">
                 <figure class="member reveal"><img src="resources/img/img/team-1.jpg" alt="Giulia Bianchi" loading="lazy"><figcaption><b>Giulia Bianchi</b><span>Fondatrice & CEO</span></figcaption></figure>
