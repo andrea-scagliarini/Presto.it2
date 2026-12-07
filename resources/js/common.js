@@ -259,7 +259,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         const el = event.target.closest ? event.target.closest(SELECTOR) : null;
         if (el !== current) {
             release();
-            if (el) { current = el; el._host = fxHost(el); el.classList.add('holo-active'); }
+            if (el) {
+                current = el;
+                el._host = fxHost(el);
+                // la stessa foto fa da sfondo "incavo" mentre l'immagine esce dalla cornice
+                const photo = el.querySelector('img');
+                if (photo && photo.currentSrc) el.style.setProperty('--img', `url("${photo.currentSrc}")`);
+                el.classList.add('holo-active');
+            }
         }
         if (!current) return;
         const target = current;

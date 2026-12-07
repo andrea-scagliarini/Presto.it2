@@ -316,7 +316,7 @@ select.field option { background: var(--surface); }
     transition: transform .35s var(--ease), border-color .3s, box-shadow .3s;
 }
 .cat__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
-.cat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .1) 10%, rgba(0, 0, 0, .78)); }
+.cat::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(0, 0, 0, .1) 10%, rgba(0, 0, 0, .78)); }
 .cat i { position: absolute; top: 1.2rem; left: 1.4rem; font-size: 1.1rem; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); backdrop-filter: blur(8px); color: #c6ff3d; transition: transform .3s var(--ease); }
 .cat b { font-size: 1.3rem; letter-spacing: -.02em; }
 .cat span { color: rgba(255, 255, 255, .75); font-size: .9rem; }
@@ -598,3 +598,51 @@ select.field option { background: var(--surface); }
 @media (hover: none) { .hero__media::before { animation-duration: 10s; } }
 .cat b, .cat span, .cat i, .member figcaption { z-index: 1; }
 .cat b, .cat span { position: relative; }
+
+/* =========================================================
+   8. POP-OUT — la foto esce dalla cornice verso chi guarda
+   ========================================================= */
+.card.holo-active, .member.holo-active, .cat.holo-active { overflow: visible; transform-style: preserve-3d; }
+
+/* CARD: cornice scura "incavata" + foto che esce in primo piano */
+.card.holo-active .card__img { overflow: visible; transform-style: preserve-3d; background: transparent; }
+.card.holo-active .card__img::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--img) center / cover; filter: brightness(.38) blur(3px) saturate(1.3);
+    transform: scale(1.06); translate: calc(var(--tx) * 6px) calc(var(--ty) * 6px);
+}
+.card.holo-active .card__img img {
+    position: relative; z-index: 1; border-radius: 16px;
+    transform: translateZ(70px) scale(1.17);
+    translate: calc(var(--tx) * 14px) calc(var(--ty) * 14px);
+    box-shadow: 0 38px 55px -18px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.card.holo-active .card__tag { z-index: 3; transform: translateZ(100px); }
+.card.holo-active .card__fav { transform: translateZ(100px); }
+.card.holo-active .card__own { z-index: 3; transform: translateZ(100px); }
+.card.holo-active .holo-fx { z-index: 2; border-radius: 16px; transform: translateZ(71px) scale(1.17); }
+
+/* TEAM */
+.member.holo-active::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--img) center / cover; filter: grayscale(1) brightness(.35) blur(3px);
+}
+.member.holo-active img {
+    position: relative; z-index: 1; border-radius: 16px; filter: grayscale(0);
+    transform: translateZ(70px) scale(1.13);
+    translate: calc(var(--tx) * 14px) calc(var(--ty) * 14px);
+    box-shadow: 0 38px 55px -18px rgba(0, 0, 0, .75);
+}
+.member.holo-active figcaption { z-index: 3; transform: translateZ(100px); border-radius: 0 0 16px 16px; }
+.member.holo-active .holo-fx { z-index: 2; transform: translateZ(71px) scale(1.13); border-radius: 16px; }
+
+/* CATEGORIE: sfondo, icona e testo su piani diversi */
+.cat.holo-active .cat__bg { border-radius: var(--radius); transform: scale(1.08); box-shadow: 0 30px 50px -20px rgba(0, 0, 0, .7); }
+.cat.holo-active i { transform: translateZ(90px) scale(1.12); }
+.cat.holo-active b { transform: translateZ(70px); }
+.cat.holo-active span { transform: translateZ(50px); }
+
+/* HERO: la scena si stacca dallo sfondo */
+.hero__media img { border-radius: inherit; }
+.hero__media.holo-active { overflow: visible; transform-style: preserve-3d; }
+.hero__media.holo-active img { transform: translateZ(40px) scale(1.04); box-shadow: 0 50px 80px -30px rgba(0, 0, 0, .7); }
