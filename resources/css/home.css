@@ -544,3 +544,57 @@ select.field option { background: var(--surface); }
     .view-toggle { display: none; }
     .quick-search .btn span { display: none; }
 }
+
+/* =========================================================
+   7. OLOGRAMMA — inclinazione 3D, riflesso iridescente, parallasse
+   ========================================================= */
+.card, .cat, .member, .hero__media, .modal__media { --rx: 0deg; --ry: 0deg; --tx: 0; --ty: 0; --mx: 50%; --my: 50%; --bx: 50%; --by: 50%; }
+
+:is(.card, .cat, .member, .hero__media).holo-active {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px) scale(1.025);
+    transition: transform .12s linear, border-color .3s, box-shadow .35s;
+    box-shadow: 0 0 0 1px var(--accent), 0 28px 60px -22px var(--accent), var(--shadow-lg);
+    will-change: transform;
+    z-index: 2;
+}
+.modal__media.holo-active { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .12s linear; }
+
+/* l'immagine scorre in senso opposto all'inclinazione: effetto profondità */
+.holo-active img { translate: calc(var(--tx) * -9px) calc(var(--ty) * -9px); }
+.card__img img, .cat__bg, .member img, .hero__media img, .modal__media img { transition: transform .8s var(--ease), opacity .4s, translate .12s linear, filter .6s; }
+
+.holo-fx {
+    position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity .35s; mix-blend-mode: color-dodge;
+    background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .55), transparent 42%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 3px),
+        linear-gradient(115deg, transparent 18%, rgba(0, 255, 210, .45) 34%, rgba(198, 255, 61, .45) 44%, rgba(255, 60, 200, .4) 54%, rgba(90, 130, 255, .45) 64%, transparent 80%);
+    background-size: 100% 100%, 100% 100%, 260% 260%;
+    background-position: 0 0, 0 0, var(--bx) var(--by);
+}
+.holo-active > .holo-fx, .holo-active > .card__img > .holo-fx { opacity: .75; }
+:root[data-theme="light"] .holo-fx { mix-blend-mode: soft-light; }
+:root[data-theme="light"] .holo-active > .holo-fx, :root[data-theme="light"] .holo-active > .card__img > .holo-fx { opacity: 1; }
+
+/* hero: fascio di scansione e aurora animata */
+.hero__media::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34%; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(198, 255, 61, .16) 55%, rgba(0, 255, 210, .22) 90%, transparent);
+    mix-blend-mode: screen; animation: holo-scan 7s linear infinite;
+}
+@keyframes holo-scan { from { transform: translateY(-110%); } to { transform: translateY(330%); } }
+.hero::before { animation: aurora 16s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translate3d(4%, 6%, 0) scale(1.12); } }
+.hero__title em { text-shadow: 0 0 .4em color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* scintilla del bordo sulle card in idle */
+.card, .cat, .member { transform-style: preserve-3d; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero__media::before, .hero::before { animation: none; }
+    .holo-fx { display: none; }
+}
+@media (hover: none) { .hero__media::before { animation-duration: 10s; } }
+.cat b, .cat span, .cat i, .member figcaption { z-index: 1; }
+.cat b, .cat span { position: relative; }

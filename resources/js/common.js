@@ -57,8 +57,11 @@ toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoot
 const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
         if (entry.isIntersecting) {
-            entry.target.classList.add('in');
-            revealObserver.unobserve(entry.target);
+            const el = entry.target;
+            el.classList.add('in');
+            revealObserver.unobserve(el);
+            // a comparsa finita l'elemento torna libero di muoversi (effetto olografico)
+            setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.transitionDelay = ''; }, 1300);
         }
     });
 }, { threshold: 0.12 });
@@ -222,3 +225,67 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register(`${base}sw.js`).catch(() => {});
     });
 }
+
+// ---------- effetto ologramma: inclinazione 3D, riflesso iridescente e parallasse ----------
+(function initHolo() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const SELECTOR = '.card, .cat, .member, .hero__media, .modal__media';
+    let current = null;
+    let frame = 0;
+
+    function fxHost(el) {
+        const host = el.querySelector(':scope > .card__img') || el;
+        if (!host.querySelector(':scope > .holo-fx')) {
+            const fx = document.createElement('span');
+            fx.className = 'holo-fx';
+            fx.setAttribute('aria-hidden', 'true');
+            host.appendChild(fx);
+        }
+        return host;
+    }
+
+    function release() {
+        if (!current) return;
+        const el = current;
+        current = null;
+        cancelAnimationFrame(frame);
+        el.classList.remove('holo-active');
+        ['--rx', '--ry', '--tx', '--ty'].forEach((v) => el.style.setProperty(v, '0'));
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+    }
+
+    document.addEventListener('pointermove', (event) => {
+        const el = event.target.closest ? event.target.closest(SELECTOR) : null;
+        if (el !== current) {
+            release();
+            if (el) { current = el; el._host = fxHost(el); el.classList.add('holo-active'); }
+        }
+        if (!current) return;
+        const target = current;
+        const { clientX, clientY } = event;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+            const r = target.getBoundingClientRect();
+            const x = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+            const y = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+            const max = target.matches('.hero__media, .modal__media') ? 4 : 9;
+            const h = target._host.getBoundingClientRect();
+            const hx = Math.min(1, Math.max(0, (clientX - h.left) / h.width));
+            const hy = Math.min(1, Math.max(0, (clientY - h.top) / h.height));
+            const st = target.style;
+            st.setProperty('--rx', `${((0.5 - y) * max * 2).toFixed(2)}deg`);
+            st.setProperty('--ry', `${((x - 0.5) * max * 2).toFixed(2)}deg`);
+            st.setProperty('--tx', ((x - 0.5) * 2).toFixed(3));
+            st.setProperty('--ty', ((y - 0.5) * 2).toFixed(3));
+            st.setProperty('--mx', `${(hx * 100).toFixed(1)}%`);
+            st.setProperty('--my', `${(hy * 100).toFixed(1)}%`);
+            st.setProperty('--bx', `${(hx * 100).toFixed(1)}%`);
+            st.setProperty('--by', `${(hy * 100).toFixed(1)}%`);
+        });
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', release);
+    document.addEventListener('pointerup', (event) => { if (event.pointerType === 'touch') release(); });
+    document.addEventListener('scroll', () => { if (current && window.matchMedia('(pointer: coarse)').matches) release(); }, { passive: true });
+})();
