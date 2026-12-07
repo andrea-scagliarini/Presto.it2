@@ -296,3 +296,165 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener('pointerup', (event) => { if (event.pointerType === 'touch') release(); });
     document.addEventListener('scroll', () => { if (current && window.matchMedia('(pointer: coarse)').matches) release(); }, { passive: true });
 })();
+
+// ---------- barra di avanzamento, faro del cursore, bottoni magnetici ----------
+(function initFx() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+
+    const bar = document.createElement('div');
+    bar.className = 'progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    const update = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    if (reduce || !fine) return;
+
+    const light = document.createElement('div');
+    light.className = 'spotlight';
+    light.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(light);
+    let raf = 0;
+    document.addEventListener('pointermove', (event) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+            light.style.setProperty('--sx', `${event.clientX}px`);
+            light.style.setProperty('--sy', `${event.clientY}px`);
+            light.classList.add('on');
+        });
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => light.classList.remove('on'));
+
+    // i bottoni principali seguono leggermente il cursore
+    document.addEventListener('pointermove', (event) => {
+        document.querySelectorAll('.btn--primary:hover, .nav__cta:hover').forEach((btn) => {
+            const r = btn.getBoundingClientRect();
+            const dx = (event.clientX - (r.left + r.width / 2)) * 0.18;
+            const dy = (event.clientY - (r.top + r.height / 2)) * 0.28;
+            btn.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+        });
+    }, { passive: true });
+    document.addEventListener('pointerout', (event) => {
+        const btn = event.target.closest && event.target.closest('.btn--primary, .nav__cta');
+        if (btn) btn.style.translate = '';
+    });
+})();
+
+// ---------- ricerca rapida (Ctrl/Cmd + K) ----------
+(function initPalette() {
+    const base = document.querySelector('script[src$="common.js"]').src.replace('resources/js/common.js', '');
+    let box = null;
+    let input;
+    let list;
+    let items = [];
+    let active = 0;
+    let ads = null;
+    let lastFocus = null;
+
+    const pages = () => [
+        { icon: 'fa-house', label: 'Home', hint: 'Pagina', run: () => { location.href = `${base}index.html`; } },
+        { icon: 'fa-list', label: 'Tutti gli annunci', hint: 'Pagina', run: () => { location.href = `${base}resources/views/annunci.html`; } },
+        { icon: 'fa-heart', label: 'I miei preferiti', hint: 'Pagina', run: () => { location.href = `${base}resources/views/annunci.html?fav=1`; } },
+        { icon: 'fa-plus', label: 'Pubblica un annuncio', hint: 'Azione', run: () => { location.href = `${base}resources/views/annunci.html?new=1`; } },
+        { icon: 'fa-circle-half-stroke', label: 'Cambia tema', hint: 'Azione', run: () => btnTheme.click() },
+    ];
+
+    function build() {
+        box = document.createElement('div');
+        box.className = 'palette';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        box.setAttribute('aria-label', 'Ricerca rapida');
+        box.innerHTML = `
+            <div class="palette__box">
+                <label class="palette__search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input class="palette__input" placeholder="Cerca annunci, categorie, pagine…" aria-label="Ricerca rapida" autocomplete="off"></label>
+                <ul class="palette__list" role="listbox"></ul>
+                <div class="palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviga</span><span><kbd>↵</kbd> apri</span><span><kbd>esc</kbd> chiudi</span></div>
+            </div>`;
+        document.body.appendChild(box);
+        input = box.querySelector('input');
+        list = box.querySelector('ul');
+        input.addEventListener('input', () => { active = 0; draw(); });
+        box.addEventListener('click', (event) => {
+            if (event.target === box) close();
+            const li = event.target.closest('li');
+            if (li) pick(Number(li.dataset.i));
+        });
+        box.addEventListener('pointermove', (event) => {
+            const li = event.target.closest('li');
+            if (li && Number(li.dataset.i) !== active) { active = Number(li.dataset.i); mark(); }
+        });
+    }
+
+    function draw() {
+        const q = input.value.trim().toLowerCase();
+        const found = (ads || []).filter((a) => !q || a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)).slice(0, q ? 8 : 4)
+            .map((a) => ({ icon: 'fa-tag', label: a.name, hint: `${a.category} · € ${formatPrice(a.price)}`, run: () => { location.href = `${base}resources/views/annunci.html?item=${a.id}`; } }));
+        const nav = pages().filter((p) => !q || p.label.toLowerCase().includes(q));
+        items = [...found, ...nav];
+        list.innerHTML = items.length
+            ? items.map((it, i) => `<li role="option" data-i="${i}"><i class="fa-solid ${it.icon}" aria-hidden="true"></i><span>${escapeHtml(it.label)}</span><small>${escapeHtml(it.hint)}</small></li>`).join('')
+            : '<li class="palette__none">Nessun risultato</li>';
+        mark();
+    }
+
+    function mark() {
+        list.querySelectorAll('li[data-i]').forEach((li) => {
+            const on = Number(li.dataset.i) === active;
+            li.classList.toggle('on', on);
+            li.setAttribute('aria-selected', on);
+            if (on) li.scrollIntoView({ block: 'nearest' });
+        });
+    }
+
+    function pick(i) { const it = items[i]; if (it) { close(); it.run(); } }
+
+    function open() {
+        if (!box) build();
+        lastFocus = document.activeElement;
+        box.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        input.value = '';
+        active = 0;
+        draw();
+        input.focus();
+        if (!ads) loadAnnunci(`${base}annunci.json`).then((list2) => { ads = list2; draw(); }).catch(() => { ads = []; });
+    }
+
+    function close() {
+        if (!box || !box.classList.contains('open')) return;
+        box.classList.remove('open');
+        document.body.style.overflow = '';
+        if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            box && box.classList.contains('open') ? close() : open();
+            return;
+        }
+        if (!box || !box.classList.contains('open')) return;
+        if (event.key === 'Escape') close();
+        else if (event.key === 'ArrowDown') { event.preventDefault(); active = (active + 1) % Math.max(items.length, 1); mark(); }
+        else if (event.key === 'ArrowUp') { event.preventDefault(); active = (active - 1 + items.length) % Math.max(items.length, 1); mark(); }
+        else if (event.key === 'Enter') { event.preventDefault(); pick(active); }
+        else if (event.key === 'Tab') event.preventDefault();
+    }, true);
+
+    // pulsante nella barra di navigazione
+    const button = document.createElement('button');
+    button.className = 'icon-btn';
+    button.setAttribute('aria-label', 'Ricerca rapida (Ctrl K)');
+    button.title = 'Ricerca rapida (Ctrl K)';
+    button.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i>';
+    button.addEventListener('click', open);
+    btnTheme.before(button);
+})();

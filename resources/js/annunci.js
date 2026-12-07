@@ -208,8 +208,30 @@ function fillModal(annuncio) {
     writeUrl();
 }
 
+// annunci visti di recente (salvati nel browser)
+function getRecent() { try { return JSON.parse(storageGet('recent')) || []; } catch (e) { return []; } }
+
+function pushRecent(id) {
+    storageSet('recent', JSON.stringify([id, ...getRecent().filter((x) => x !== id)].slice(0, 6)));
+}
+
+function renderRecent() {
+    const items = getRecent().map(findAnnuncio).filter(Boolean);
+    document.querySelector('#recent').hidden = !items.length;
+    document.querySelector('#recentList').innerHTML = items.map((a) =>
+        `<button class="recent__item" data-id="${a.id}"><b>${escapeHtml(a.name)}</b><span>€ ${formatPrice(a.price)}</span></button>`
+    ).join('');
+}
+
+document.querySelector('#recentList').addEventListener('click', (event) => {
+    const item = event.target.closest('.recent__item');
+    if (item) openModal(findAnnuncio(Number(item.dataset.id)));
+});
+
 function openModal(annuncio) {
     if (!annuncio) return;
+    pushRecent(annuncio.id);
+    renderRecent();
     lastFocus = document.activeElement;
     fillModal(annuncio);
     modal.classList.add('open');
@@ -465,6 +487,7 @@ loadAnnunci('../../annunci.json')
 
         buildChips([...new Set(data.map((a) => a.category))].sort((a, b) => a.localeCompare(b, 'it')));
         render();
+        renderRecent();
 
         // link diretto a un annuncio (?item=ID)
         if (requestedItem) openModal(findAnnuncio(requestedItem));

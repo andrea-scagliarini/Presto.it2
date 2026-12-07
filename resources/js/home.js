@@ -121,3 +121,28 @@ newsletter.addEventListener('submit', (event) => {
     event.preventDefault();
     newsletter.innerHTML = '<p class="newsletter__ok" role="status"><i class="fa-solid fa-circle-check"></i> Iscrizione confermata, grazie!</p>';
 });
+
+// titolo dell'hero: le lettere salgono una dopo l'altra
+(function splitTitle() {
+    const title = document.querySelector('.hero__title');
+    if (!title || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
+    let n = 0;
+    const walk = (node) => {
+        [...node.childNodes].forEach((child) => {
+            if (child.nodeType === 3) {
+                const frag = document.createDocumentFragment();
+                [...child.textContent.replace(/\s+/g, '')].forEach((ch) => {
+                    const span = document.createElement('span');
+                    span.className = 'char';
+                    span.setAttribute('aria-hidden', 'true');
+                    span.style.animationDelay = `${150 + n++ * 45}ms`;
+                    span.textContent = ch;
+                    frag.appendChild(span);
+                });
+                child.replaceWith(frag);
+            } else if (child.nodeType === 1 && child.tagName !== 'BR') walk(child);
+        });
+    };
+    walk(title);
+})();
