@@ -15,9 +15,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="../../manifest.webmanifest">
     <link rel="shortcut icon" href="../../resources/img/img/favicon.png" type="image/x-icon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="../../resources/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../resources/css/home.css">
 </head>
 <body>
@@ -169,45 +167,6 @@
         </div>
     </div>
 
-    <!-- pubblica annuncio -->
-    <div class="modal" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
-        <form class="sell" id="sellForm" novalidate>
-            <button type="button" class="icon-btn modal__close" id="sellClose" aria-label="Chiudi"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button>
-            <h3 id="sellTitle">Pubblica un annuncio</h3>
-            <p class="sell__hint">L'annuncio sarà visibile a tutti gli utenti. Ci metti meno di un minuto.</p>
-            <label class="sell__row">Titolo
-                <input class="field" name="name" maxlength="60" required placeholder="Es. Bicicletta da corsa">
-                <small class="sell__err" data-err="name"></small>
-            </label>
-            <div class="sell__split">
-                <label class="sell__row">Categoria
-                    <select class="field" name="category" id="sellCategory" required></select>
-                </label>
-                <label class="sell__row">Prezzo (€)
-                    <input class="field" name="price" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="0,00">
-                    <small class="sell__err" data-err="price"></small>
-                </label>
-            </div>
-            <div class="sell__split">
-                <label class="sell__row">Città
-                    <input class="field" name="city" maxlength="60" placeholder="Es. Milano" autocomplete="address-level2">
-                </label>
-                <label class="sell__row">Condizione
-                    <select class="field" name="condition"><option value="usato">Usato</option><option value="nuovo">Nuovo</option><option value="ricondizionato">Ricondizionato</option></select>
-                </label>
-            </div>
-            <label class="sell__row">Descrizione (facoltativa)
-                <textarea class="field" name="description" rows="3" maxlength="1000" placeholder="Stato, dotazione, modalità di ritiro…"></textarea>
-                <small class="sell__err" data-err="description"></small>
-            </label>
-            <label class="sell__photo">
-                <input type="file" name="photo" accept="image/*" id="sellPhoto">
-                <img id="sellPreview" alt="" hidden>
-                <span id="sellPhotoText"><svg class="ic " aria-hidden="true"><use href="#i-camera"/></svg> Aggiungi una foto (facoltativa)</span>
-            </label>
-            <button class="btn btn--primary btn--block" type="submit"><svg class="ic " aria-hidden="true"><use href="#i-bolt"/></svg> Pubblica ora</button>
-        </form>
-    </div>
 
     <footer class="footer">
         <div class="footer__in">

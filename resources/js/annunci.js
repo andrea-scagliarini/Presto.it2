@@ -23,7 +23,6 @@ const condFilter = $('#condFilter');
 const modal = $('#modal');
 const modalFav = $('#modalFav');
 const modalImg = $('#modalImg');
-const sellModal = $('#sellModal');
 
 const IMG_BASE = '../img/img/';
 const PAGE = 16;                       // schede mostrate per volta
@@ -381,105 +380,18 @@ $('#modalNext').addEventListener('click', () => step(1));
 $('#modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
 
-// ---------- pubblica annuncio ----------
-const sellForm = $('#sellForm');
-const sellPhoto = $('#sellPhoto');
-const sellPreview = $('#sellPreview');
-const sellPhotoText = $('#sellPhotoText');
-let photoData = null;
-
-function openSell() {
-    lastFocus = document.activeElement;
-    const select = $('#sellCategory');
-    if (!select.options.length) {
-        const cats = [...new Set(data.map((a) => a.category))].sort((a, b) => a.localeCompare(b, 'it'));
-        select.innerHTML = cats.map((c) => `<option>${escapeHtml(c)}</option>`).join('');
-    }
-    sellModal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    sellForm.elements.name.focus();
-}
-
-function closeSell() {
-    if (!sellModal.classList.contains('open')) return;
-    sellModal.classList.remove('open');
-    document.body.style.overflow = '';
-    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
-}
-
-function resetSell() {
-    sellForm.reset();
-    photoData = null;
-    sellPreview.hidden = true;
-    sellPhotoText.hidden = false;
-    sellForm.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
-}
-
+// ---------- pubblica / modifica annuncio (editor condiviso in common.js) ----------
 async function startSell() {
-    if (await requireLogin('Accedi per pubblicare un annuncio.')) openSell();
-}
-$('#btnSell').addEventListener('click', (event) => { event.preventDefault(); startSell(); });
-$('#sellClose').addEventListener('click', closeSell);
-sellModal.addEventListener('click', (event) => { if (event.target === sellModal) closeSell(); });
-
-sellPhoto.addEventListener('change', async () => {
-    const file = sellPhoto.files[0];
-    if (!file) return;
-    try {
-        photoData = await readPhoto(file);
-        sellPreview.src = photoData;
-        sellPreview.hidden = false;
-        sellPhotoText.hidden = true;
-    } catch (e) {
-        toast('Foto non valida', 'alert');
-    }
-});
-
-sellForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const name = sellForm.elements.name.value.trim();
-    const price = Number(sellForm.elements.price.value);
-    const errors = {
-        name: name.length < 3 ? 'Inserisci un titolo di almeno 3 caratteri.' : '',
-        price: !(price > 0) ? 'Inserisci un prezzo maggiore di zero.' : '',
-    };
-    Object.entries(errors).forEach(([key, text]) => { sellForm.querySelector(`[data-err="${key}"]`).textContent = text; });
-    if (errors.name || errors.price) {
-        sellForm.querySelector(errors.name ? '[name="name"]' : '[name="price"]').focus();
-        return;
-    }
-
-    const payload = {
-        name, category: sellForm.elements.category.value, price: price.toFixed(2),
-        city: sellForm.elements.city.value.trim() || null,
-        condition: sellForm.elements.condition.value,
-        description: sellForm.elements.description.value.trim() || null,
-    };
-    if (photoData) payload.photo = photoData;
-    let ad;
-    const submit = sellForm.querySelector('button[type="submit"]');
-    submit.disabled = true;
-    try {
-        ad = normalize(await api('/listings', { method: 'POST', body: payload }));
-    } catch (error) {
-        submit.disabled = false;
-        Object.entries(error.errors || {}).forEach(([key, msgs]) => {
-            const slot = sellForm.querySelector(`[data-err="${key}"]`);
-            if (slot) slot.textContent = msgs[0];
-        });
-        if (!Object.keys(error.errors || {}).length) toast(error.message, 'alert');
-        return;
-    }
-    submit.disabled = false;
-    data = [ad, ...data];
+    const ad = await openListingEditor();
+    if (!ad) return;
+    data = [ad, ...data.filter((a) => a.id !== ad.id)];
     afterDataChange();
-    closeSell();
-    resetSell();
     Object.assign(state, { category: 'All', word: '', min: null, max: null, sort: 'new', city: '', condition: '' });
     siteSearch.value = '';
     render();
     toast('Annuncio pubblicato!', 'bolt');
-});
+}
+$('#btnSell').addEventListener('click', (event) => { event.preventDefault(); startSell(); });
 
 $('#modalDelete').addEventListener('click', async () => {
     if (!confirm('Eliminare questo annuncio?')) return;
@@ -500,7 +412,6 @@ function afterDataChange() {
     maxAvailable = Math.ceil(Math.max(...data.map((a) => Number(a.price))));
     buildChips();
     buildLocations();
-    $('#sellCategory').innerHTML = '';
     renderRecent();
 }
 
@@ -624,12 +535,7 @@ backdrop.addEventListener('click', () => setDrawer(false));
 
 document.addEventListener('keydown', (event) => {
     if (document.querySelector('#authModal.open')) return;
-    if (document.querySelector('.modal.open:not(#modal):not(#sellModal)')) return;
-    if (sellModal.classList.contains('open')) {
-        if (event.key === 'Escape') closeSell();
-        else trapFocus(sellModal, event);
-        return;
-    }
+    if (document.querySelector('.modal.open:not(#modal), .lightbox.open')) return;
     if (modal.classList.contains('open')) {
         if (event.key === 'Escape') closeModal();
         else if (event.key === 'ArrowLeft') step(-1);

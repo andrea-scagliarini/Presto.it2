@@ -34,6 +34,16 @@ class Listing extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ListingPhoto::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function favoritedBy(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favorites');
+    }
+
     public function conversations(): HasMany
     {
         return $this->hasMany(Conversation::class);

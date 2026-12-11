@@ -22,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::post('/listings', [ListingController::class, 'store'])->middleware('throttle:20,1');
+    Route::put('/listings/{listing}', [ListingController::class, 'update'])->middleware('throttle:30,1');
     Route::delete('/listings/{listing}', [ListingController::class, 'destroy']);
 
     Route::post('/listings/{listing}/report', [ReportController::class, 'store'])->middleware('throttle:10,1');

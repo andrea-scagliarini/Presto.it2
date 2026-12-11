@@ -49,3 +49,11 @@ gli annunci si leggono da `annunci.json` e i preferiti restano locali. Account d
 Pagina di dettaglio per ogni annuncio (`resources/views/annuncio.html?id=…`), profilo venditore, confronto fino a 3 annunci,
 filtri per città e condizione, badge "Nuovo" (ultime 48 ore), segnalazione degli annunci e ricerche salvate con avviso sui nuovi annunci.
 Dopo l'aggiornamento esegui `php artisan migrate` nella cartella `backend` (per un DB nuovo: `php artisan migrate --seed`).
+
+### Server API veloce in locale (Windows)
+Se `php artisan serve` risulta lento (1–2 secondi a richiesta perché PHP non ha opcache attivo), avvia il server così, dalla cartella `backend\public`:
+
+```
+set PHP_CLI_SERVER_WORKERS=4
+php -d zend_extension=opcache -d opcache.enable_cli=1 -S 127.0.0.1:8000 ..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php
+```

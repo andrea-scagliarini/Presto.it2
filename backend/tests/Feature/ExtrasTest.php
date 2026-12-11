@@ -76,4 +76,34 @@ class ExtrasTest extends TestCase
         Sanctum::actingAs($user);
         $this->deleteJson("/api/saved-searches/{$id}")->assertOk();
     }
+
+    private function png(): string
+    {
+        return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    }
+
+    public function test_piu_foto_modifica_e_statistiche(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $res = $this->postJson('/api/listings', ['name' => 'Bici', 'category' => 'Sport', 'price' => 100, 'photos' => [$this->png(), $this->png()]])
+            ->assertCreated()->assertJsonCount(2, 'photos');
+        $id = $res->json('id');
+        $first = $res->json('photos.0.id');
+
+        $this->postJson('/api/listings', ['name' => 'Bici', 'category' => 'Sport', 'price' => 100, 'photos' => array_fill(0, 6, $this->png())])->assertStatus(422);
+
+        $this->putJson("/api/listings/{$id}", ['name' => 'Bici da corsa', 'price' => 150, 'remove_photos' => [$first], 'photos' => [$this->png()]])
+            ->assertOk()->assertJsonPath('name', 'Bici da corsa')->assertJsonCount(2, 'photos')->assertJsonPath('stats.favorites', 0);
+
+        // altro utente: negato
+        Sanctum::actingAs(User::factory()->create());
+        $this->putJson("/api/listings/{$id}", ['name' => 'Rubata'])->assertForbidden();
+
+        // più di 5 foto in totale: rifiutato
+        Sanctum::actingAs($user);
+        $this->putJson("/api/listings/{$id}", ['photos' => array_fill(0, 5, $this->png())])->assertStatus(422);
+    }
 }

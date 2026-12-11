@@ -48,6 +48,7 @@ function show(list) {
     $('#adCrumb').href = `annunci.html?cat=${encodeURIComponent(ad.category)}`;
     setImage($('#adImg'), ad, IMG_BASE);
     $('#adImg').alt = ad.name;
+    drawGallery();
     $('#adNew').hidden = !isNew(ad);
     $('#adCat').textContent = ad.category;
     $('#adTitle').textContent = ad.name;
@@ -55,6 +56,7 @@ function show(list) {
     $('#adFacts').innerHTML = fact('Condizione', CONDITIONS[ad.condition]) + fact('Città', ad.city) + fact('Pubblicato', dateLabel(ad.created_at)) + fact('Codice', `#${ad.id}`);
     $('#adDesc').textContent = ad.description || 'Il venditore non ha aggiunto una descrizione. Scrivigli per saperne di più.';
     $('#adDelete').hidden = !ad.own;
+    $('#adEdit').hidden = !ad.own;
     $('#adReport').hidden = !!ad.own;
     $('#adContact').hidden = !!ad.own;
 
@@ -73,6 +75,32 @@ function show(list) {
     syncButtons();
 }
 
+// galleria: miniature sotto la foto, clic per l'ingrandimento a schermo intero
+let photoIndex = 0;
+function drawGallery() {
+    const urls = adPhotos(ad);
+    photoIndex = 0;
+    const box = $('#adThumbs');
+    box.hidden = urls.length < 2;
+    box.innerHTML = urls.map((u, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-i="${i}" aria-label="Foto ${i + 1} di ${urls.length}"><img src="${u}" alt="" loading="lazy"></button>`).join('');
+}
+$('#adThumbs').addEventListener('click', (event) => {
+    const b = event.target.closest('button');
+    if (!b) return;
+    photoIndex = Number(b.dataset.i);
+    const urls = adPhotos(ad);
+    $('#adImg').removeAttribute('srcset');
+    $('#adImg').src = urls[photoIndex];
+    $('#adThumbs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+});
+$('#adZoom').addEventListener('click', () => {
+    const urls = adPhotos(ad);
+    openLightbox(urls.length ? urls : [$('#adImg').currentSrc || $('#adImg').src], photoIndex, ad.name);
+});
+$('#adEdit').addEventListener('click', async () => {
+    const saved = await openListingEditor(ad);
+    if (saved) { annunciPromise = null; const list = await loadAnnunci(); show(list); toast('Annuncio aggiornato', 'check'); }
+});
 $('#adContact').addEventListener('click', () => contactSeller(ad));
 $('#adReport').addEventListener('click', () => reportAd(ad));
 $('#adFav').addEventListener('click', () => {

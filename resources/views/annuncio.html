@@ -15,9 +15,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="../../manifest.webmanifest">
     <link rel="shortcut icon" href="../../resources/img/img/favicon.png" type="image/x-icon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="../../resources/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../resources/css/home.css">
 </head>
 <body>
@@ -55,7 +53,10 @@
         <nav class="crumbs" aria-label="Percorso"><a href="../../index.html">Home</a><svg class="ic " aria-hidden="true"><use href="#i-chevron-right"/></svg><a href="annunci.html">Annunci</a><svg class="ic " aria-hidden="true"><use href="#i-chevron-right"/></svg><a id="adCrumb" href="annunci.html"></a></nav>
         <div class="ad__state" id="adState" role="status">Caricamento…</div>
         <article class="ad__grid" id="adBox" hidden>
-            <div class="ad__media"><img id="adImg" src="" alt="" width="900" height="700" fetchpriority="high"><span class="pcard__own pcard__new" id="adNew" hidden>Nuovo</span></div>
+            <div class="ad__gallery">
+                <button class="ad__media" id="adZoom" type="button" aria-label="Ingrandisci la foto"><img id="adImg" src="" alt="" width="900" height="700" fetchpriority="high"><span class="pcard__own pcard__new" id="adNew" hidden>Nuovo</span><span class="ad__zoomhint"><svg class="ic " aria-hidden="true"><use href="#i-search"/></svg> Ingrandisci</span></button>
+                <div class="ad__thumbs" id="adThumbs" hidden></div>
+            </div>
             <div class="ad__info">
                 <span class="modal__cat" id="adCat"></span>
                 <h1 id="adTitle"></h1>
@@ -67,6 +68,7 @@
                     <button class="btn btn--ghost btn--icon" id="adCompare" aria-pressed="false" aria-label="Aggiungi al confronto"><svg class="ic " aria-hidden="true"><use href="#i-compare"/></svg></button>
                     <button class="btn btn--ghost btn--icon" id="adShare" aria-label="Copia link"><svg class="ic " aria-hidden="true"><use href="#i-link"/></svg></button>
                     <button class="btn btn--ghost btn--icon" id="adReport" aria-label="Segnala annuncio"><svg class="ic " aria-hidden="true"><use href="#i-flag"/></svg></button>
+                    <button class="btn btn--ghost btn--icon" id="adEdit" aria-label="Modifica annuncio" hidden><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg></button>
                     <button class="btn btn--ghost btn--icon" id="adDelete" aria-label="Elimina annuncio" hidden><svg class="ic " aria-hidden="true"><use href="#i-trash"/></svg></button>
                 </div>
                 <a class="seller" id="adSeller" href="#"><span class="seller__av" id="adSellerAv"></span><span><b id="adSellerName"></b><small>Vedi profilo e altri annunci</small></span><svg class="ic " aria-hidden="true"><use href="#i-chevron-right"/></svg></a>

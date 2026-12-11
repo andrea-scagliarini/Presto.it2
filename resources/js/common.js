@@ -150,13 +150,25 @@ function setImage(img, annuncio, imgBase, small = false) {
     const sources = imageSources(annuncio, imgBase, small);
     let i = 0;
     img.classList.remove('loaded');
+    // le foto di categoria hanno due misure: il browser sceglie in base a schermo e densità
+    const apply = (src) => {
+        const m = src.match(/^(.*categories\/[a-z0-9-]+?)(-sm)?\.webp$/);
+        if (m) {
+            img.sizes = img.dataset.sizes || (small ? '(max-width: 720px) 50vw, 280px' : '(max-width: 820px) 100vw, 560px');
+            img.srcset = `${m[1]}-sm.webp 480w, ${m[1]}.webp 960w`;
+        } else {
+            img.removeAttribute('srcset');
+            img.removeAttribute('sizes');
+        }
+        img.src = src;
+    };
     img.onload = () => img.classList.add('loaded');
     img.onerror = () => {
         i += 1;
-        if (i < sources.length) img.src = sources[i];
+        if (i < sources.length) apply(sources[i]);
         else { img.onerror = null; img.classList.add('loaded'); }
     };
-    img.src = sources[0];
+    apply(sources[0]);
 }
 
 function hydrateImages(scope, list, imgBase) {
@@ -304,6 +316,7 @@ function renderAccount() {
             <button class="hbtn account__me" id="btnAccount" aria-haspopup="true" aria-expanded="false" aria-label="Account di ${escapeHtml(user.name)}">${icon('user')}<span>${escapeHtml(user.name.split(' ')[0])}</span></button>
             <div class="account__menu" id="accountMenu" hidden>
                 <p><b>${escapeHtml(user.name)}</b><small>${escapeHtml(user.email)}</small></p>
+                <a href="${SITE_BASE}resources/views/miei-annunci.html">${icon('tag')} I miei annunci</a>
                 <a href="${msgUrl}">${icon('message')} I miei messaggi</a>
                 <a href="${SITE_BASE}resources/views/annunci.html?fav=1">${icon('heart')} Preferiti</a>
                 <button type="button" id="btnLogout">${icon('logout')} Esci</button>
@@ -608,6 +621,236 @@ async function reportAd(a) {
     form.elements.reason.focus();
 }
 
+
+// ---------- foto multiple, galleria e zoom ----------
+function adPhotos(a) {
+    if (a.photos && a.photos.length) return a.photos.map((p) => p.url);
+    return a.photo ? [a.photo] : [];
+}
+
+let lightbox = null;
+// visore a tutto schermo: frecce, tastiera, swipe, clic per ingrandire e spostarsi col mouse
+function openLightbox(urls, start = 0, alt = '') {
+    if (!urls.length) return;
+    if (!lightbox) {
+        lightbox = document.createElement('div');
+        lightbox.className = 'lightbox';
+        lightbox.setAttribute('role', 'dialog');
+        lightbox.setAttribute('aria-modal', 'true');
+        lightbox.setAttribute('aria-label', 'Galleria foto');
+        lightbox.innerHTML = `
+            <button class="icon-btn lightbox__close" data-act="close" aria-label="Chiudi">${icon('x')}</button>
+            <button class="icon-btn lightbox__nav lightbox__nav--prev" data-act="prev" aria-label="Foto precedente">${icon('chevron-left')}</button>
+            <div class="lightbox__stage"><img alt=""></div>
+            <button class="icon-btn lightbox__nav lightbox__nav--next" data-act="next" aria-label="Foto successiva">${icon('chevron-right')}</button>
+            <p class="lightbox__count" aria-live="polite"></p>`;
+        document.body.appendChild(lightbox);
+    }
+    const img = lightbox.querySelector('img');
+    const stage = lightbox.querySelector('.lightbox__stage');
+    let index = start;
+    let zoomed = false;
+    let touchX = null;
+
+    const draw = () => {
+        zoomed = false;
+        stage.classList.remove('zoom');
+        img.style.transformOrigin = '50% 50%';
+        img.src = urls[index];
+        img.alt = alt;
+        lightbox.querySelector('.lightbox__count').textContent = urls.length > 1 ? `${index + 1} / ${urls.length}` : '';
+        lightbox.querySelectorAll('[data-act="prev"], [data-act="next"]').forEach((b) => { b.hidden = urls.length < 2; });
+    };
+    const go = (d) => { index = (index + d + urls.length) % urls.length; draw(); };
+    const close = () => {
+        lightbox.classList.remove('open');
+        document.removeEventListener('keydown', onKey, true);
+        lightbox.onclick = lightbox.onmousemove = lightbox.ontouchstart = lightbox.ontouchend = null;
+        if (!document.querySelector('.modal.open')) document.body.style.overflow = '';
+        if (opener && document.contains(opener)) opener.focus();
+    };
+    const onKey = (event) => {
+        if (event.key === 'Escape') { event.stopPropagation(); close(); }
+        else if (event.key === 'ArrowLeft') { event.stopPropagation(); go(-1); }
+        else if (event.key === 'ArrowRight') { event.stopPropagation(); go(1); }
+    };
+    const opener = document.activeElement;
+
+    lightbox.onclick = (event) => {
+        const act = event.target.closest('[data-act]');
+        if (act) { ({ close, prev: () => go(-1), next: () => go(1) })[act.dataset.act](); return; }
+        if (event.target === img) {
+            zoomed = !zoomed;
+            stage.classList.toggle('zoom', zoomed);
+            const r = img.getBoundingClientRect();
+            img.style.transformOrigin = `${((event.clientX - r.left) / r.width) * 100}% ${((event.clientY - r.top) / r.height) * 100}%`;
+        } else if (event.target === lightbox || event.target === stage) close();
+    };
+    lightbox.onmousemove = (event) => {
+        if (!zoomed) return;
+        const r = img.getBoundingClientRect();
+        img.style.transformOrigin = `${Math.min(100, Math.max(0, ((event.clientX - r.left) / r.width) * 100))}% ${Math.min(100, Math.max(0, ((event.clientY - r.top) / r.height) * 100))}%`;
+    };
+    lightbox.ontouchstart = (event) => { touchX = event.touches[0].clientX; };
+    lightbox.ontouchend = (event) => {
+        if (touchX === null || zoomed) return;
+        const dx = event.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+    };
+    document.addEventListener('keydown', onKey, true);
+    draw();
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lightbox.querySelector('[data-act="close"]').focus();
+}
+
+// ---------- editor annuncio: pubblica o modifica (fino a 5 foto) ----------
+const MAX_PHOTOS = 5;
+const BASE_CATEGORIES = ['Abbigliamento', 'Arredamento', 'Elettronica', 'Giardinaggio', 'Immobili', 'Motori', 'Musica', 'Sport'];
+let editorDialog = null;
+let editorState = null;
+
+// promessa: l'annuncio salvato dal server, oppure null se l'utente chiude senza salvare
+async function openListingEditor(ad = null) {
+    if (!(await requireLogin(ad ? 'Accedi per modificare il tuo annuncio.' : 'Accedi per pubblicare un annuncio.'))) return null;
+    const known = await loadAnnunci().catch(() => []);
+    const categories = [...new Set([...BASE_CATEGORIES, ...known.map((a) => a.category)])].sort((a, b) => a.localeCompare(b, 'it'));
+
+    if (!editorDialog) {
+        editorDialog = buildDialog('editorModal', `
+            <form class="sell" novalidate>
+                <button type="button" class="icon-btn modal__close" data-close aria-label="Chiudi">${icon('x')}</button>
+                <h3 data-title></h3>
+                <p class="sell__hint">L'annuncio sarà visibile a tutti gli utenti. Ci metti meno di un minuto.</p>
+                <label class="sell__row">Titolo
+                    <input class="field" name="name" maxlength="80" required placeholder="Es. Bicicletta da corsa">
+                    <small class="sell__err" data-err="name"></small>
+                </label>
+                <div class="sell__split">
+                    <label class="sell__row">Categoria<select class="field" name="category" required></select></label>
+                    <label class="sell__row">Prezzo (€)
+                        <input class="field" name="price" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="0,00">
+                        <small class="sell__err" data-err="price"></small>
+                    </label>
+                </div>
+                <div class="sell__split">
+                    <label class="sell__row">Città<input class="field" name="city" maxlength="60" placeholder="Es. Milano" autocomplete="address-level2"></label>
+                    <label class="sell__row">Condizione
+                        <select class="field" name="condition"><option value="usato">Usato</option><option value="nuovo">Nuovo</option><option value="ricondizionato">Ricondizionato</option></select>
+                    </label>
+                </div>
+                <label class="sell__row">Descrizione (facoltativa)
+                    <textarea class="field" name="description" rows="3" maxlength="1000" placeholder="Stato, dotazione, modalità di ritiro…"></textarea>
+                    <small class="sell__err" data-err="description"></small>
+                </label>
+                <div class="sell__row">Foto <span class="sell__count" data-count></span>
+                    <div class="thumbs" data-thumbs></div>
+                    <label class="sell__photo sell__photo--add" data-add>
+                        <input type="file" accept="image/*" multiple data-file>
+                        <span>${icon('camera')} Aggiungi foto</span>
+                    </label>
+                    <small class="sell__err" data-err="photos"></small>
+                </div>
+                <small class="sell__err" data-err="form" role="alert"></small>
+                <button class="btn btn--primary btn--block" type="submit" data-submit></button>
+            </form>`);
+        const form = editorDialog.el.querySelector('form');
+
+        const total = () => editorState.existing.length + editorState.added.length;
+        editorDialog.refreshThumbs = () => {
+            const st = editorState;
+            form.querySelector('[data-thumbs]').innerHTML = [
+                ...st.existing.map((p, i) => `<figure class="thumb"><img src="${p.url}" alt="Foto ${i + 1}"><button type="button" data-rm-old="${p.id}" aria-label="Rimuovi foto">${icon('x')}</button></figure>`),
+                ...st.added.map((u, i) => `<figure class="thumb"><img src="${u}" alt="Nuova foto ${i + 1}"><button type="button" data-rm-new="${i}" aria-label="Rimuovi foto">${icon('x')}</button></figure>`),
+            ].join('');
+            form.querySelector('[data-count]').textContent = `(${total()}/${MAX_PHOTOS})`;
+            form.querySelector('[data-add]').hidden = total() >= MAX_PHOTOS;
+        };
+        form.addEventListener('click', (event) => {
+            const old = event.target.closest('[data-rm-old]');
+            const neu = event.target.closest('[data-rm-new]');
+            if (old) {
+                const id = Number(old.dataset.rmOld);
+                editorState.existing = editorState.existing.filter((p) => p.id !== id);
+                editorState.removed.push(id);
+            } else if (neu) editorState.added.splice(Number(neu.dataset.rmNew), 1);
+            else return;
+            editorDialog.refreshThumbs();
+        });
+        form.querySelector('[data-file]').addEventListener('change', async (event) => {
+            const files = [...event.target.files].slice(0, MAX_PHOTOS - total());
+            event.target.value = '';
+            for (const file of files) {
+                try { editorState.added.push(await readPhoto(file)); } catch (e) { toast('Una foto non è valida', 'alert'); }
+            }
+            editorDialog.refreshThumbs();
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            form.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
+            const name = form.elements.name.value.trim();
+            const price = Number(form.elements.price.value);
+            const errs = {
+                name: name.length < 3 ? 'Inserisci un titolo di almeno 3 caratteri.' : '',
+                price: !(price > 0) ? 'Inserisci un prezzo maggiore di zero.' : '',
+            };
+            Object.entries(errs).forEach(([k, v]) => { form.querySelector(`[data-err="${k}"]`).textContent = v; });
+            if (errs.name || errs.price) { form.elements[errs.name ? 'name' : 'price'].focus(); return; }
+
+            const body = {
+                name, category: form.elements.category.value, price: price.toFixed(2),
+                city: form.elements.city.value.trim() || null, condition: form.elements.condition.value,
+                description: form.elements.description.value.trim() || null,
+                photos: editorState.added,
+            };
+            const submit = form.querySelector('[data-submit]');
+            submit.disabled = true;
+            try {
+                const saved = editorState.ad
+                    ? await api(`/listings/${editorState.ad.id}`, { method: 'PUT', body: { ...body, remove_photos: editorState.removed } })
+                    : await api('/listings', { method: 'POST', body });
+                editorDialog.close();
+                editorState.done(normalize(saved));
+            } catch (error) {
+                const fields = Object.keys(error.errors || {});
+                fields.forEach((k) => {
+                    const slot = form.querySelector(`[data-err="${k.split('.')[0]}"]`) || form.querySelector('[data-err="form"]');
+                    if (!slot.textContent) slot.textContent = error.errors[k][0];
+                });
+                if (!fields.length) form.querySelector('[data-err="form"]').textContent = error.message;
+            } finally { submit.disabled = false; }
+        });
+        // chiudendo senza salvare la promessa si risolve con null
+        editorDialog.el.addEventListener('click', (event) => {
+            if ((event.target === editorDialog.el || event.target.closest('[data-close]')) && editorState && editorState.done) editorState.done(null);
+        });
+        editorDialog.el.addEventListener('keydown', (event) => { if (event.key === 'Escape' && editorState && editorState.done) editorState.done(null); });
+    }
+
+    const form = editorDialog.el.querySelector('form');
+    form.reset();
+    form.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
+    form.elements.category.innerHTML = categories.map((c) => `<option>${escapeHtml(c)}</option>`).join('');
+    form.querySelector('[data-title]').textContent = ad ? 'Modifica annuncio' : 'Pubblica un annuncio';
+    form.querySelector('[data-submit]').innerHTML = ad ? `${icon('check')} Salva modifiche` : `${icon('bolt')} Pubblica ora`;
+    if (ad) {
+        form.elements.name.value = ad.name;
+        form.elements.category.value = ad.category;
+        form.elements.price.value = Number(ad.price).toFixed(2);
+        form.elements.city.value = ad.city || '';
+        form.elements.condition.value = ad.condition || 'usato';
+        form.elements.description.value = ad.description || '';
+    }
+    return new Promise((resolve) => {
+        editorState = { ad, existing: ad && ad.photos ? [...ad.photos] : [], added: [], removed: [], done: (result) => { editorState.done = null; resolve(result); } };
+        editorDialog.refreshThumbs();
+        editorDialog.open();
+        form.elements.name.focus();
+    });
+}
+
 // ---------- annunci: dal server se disponibile, altrimenti dal file statico ----------
 let annunciPromise = null;
 function normalize(a) {
@@ -640,7 +883,7 @@ function loadAnnunci(url = `${SITE_BASE}annunci.json`) {
 }
 
 renderAccount();
-if (getToken()) {
+if (getToken() && !getUser()) {
     api('/me').then((user) => { storageSet('authUser', JSON.stringify(user.user || user)); renderAccount(); }).catch(() => {});
 }
 
