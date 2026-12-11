@@ -30,3 +30,17 @@ resources/img/img/         immagini
 - Filtri e ordinamento sono riflessi nell'URL (`?cat=Motori&q=...&sort=asc&fav=1`).
 - Tema e preferiti sono salvati in `localStorage`.
 - Nomi e ruoli del team, e i link legali/social, sono segnaposto da sostituire.
+
+## Backend Laravel (account, messaggi, preferiti sincronizzati)
+
+```
+cd backend
+composer install
+cp .env.example .env && php artisan key:generate   # solo la prima volta
+php artisan migrate --seed                          # crea il DB SQLite con 48 annunci
+php artisan serve --host=127.0.0.1 --port=8000      # API su http://127.0.0.1:8000/api
+```
+
+Il sito statico (`python -m http.server 8080` dalla cartella principale) usa le API: se il backend è spento,
+gli annunci si leggono da `annunci.json` e i preferiti restano locali. Account demo: `giulia@presto.test` / `password`
+(anche marco@, sara@, luca@presto.test). Test: `cd backend && php artisan test`.

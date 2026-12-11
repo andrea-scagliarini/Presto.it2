@@ -297,7 +297,28 @@ cardsWrapper.addEventListener('click', (event) => {
 // se si toglie un preferito mentre si guardano solo i preferiti, l'elenco si aggiorna
 document.addEventListener('favchange', (event) => {
     syncModalFav();
+    if (event.detail.id === null) { // preferiti ricaricati dal server
+        document.querySelectorAll('.pcard').forEach((card) => {
+            const on = getFavorites().includes(Number(card.dataset.id));
+            const b = card.querySelector('.pcard__fav');
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on);
+        });
+        if (state.onlyFavs) render();
+        return;
+    }
     if (state.onlyFavs && !event.detail.on) render();
+});
+
+// dopo accesso o uscita l'elenco si ricarica (campi "tuo" e preferiti dipendono dall'utente)
+authListeners.push(() => {
+    annunciPromise = null;
+    loadAnnunci().then((list) => {
+        data = list;
+        afterDataChange();
+        render();
+        if (openedId) { const a = findAnnuncio(openedId); if (a) fillModal(a); }
+    }).catch(() => {});
 });
 
 modalFav.addEventListener('click', () => {
@@ -308,9 +329,50 @@ modalFav.addEventListener('click', () => {
     if (card) { card.classList.toggle('on', on); card.setAttribute('aria-pressed', on); }
     if (state.onlyFavs && !on) render();
 });
-$('#modalContact').addEventListener('click', () => {
+// contatta il venditore: serve l'accesso, poi si scrive il primo messaggio
+$('#modalContact').addEventListener('click', async () => {
     const a = findAnnuncio(openedId);
-    location.href = `mailto:info@presto.it?subject=${encodeURIComponent('Annuncio: ' + a.name)}`;
+    if (a.own) { toast('Questo è un tuo annuncio', 'alert'); return; }
+    if (!(await requireLogin('Accedi per scrivere al venditore.'))) return;
+    openCompose(a);
+});
+
+const composeModal = $('#composeModal');
+const composeForm = $('#composeForm');
+function openCompose(a) {
+    composeForm.dataset.id = a.id;
+    $('#composeTitle').textContent = `Scrivi a ${a.seller ? a.seller.name : 'il venditore'}`;
+    $('#composeAbout').textContent = `${a.name} — € ${formatPrice(a.price)}`;
+    composeForm.elements.body.value = `Ciao, è ancora disponibile "${a.name}"?`;
+    $('[data-err="compose"]').textContent = '';
+    composeModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    composeForm.elements.body.focus();
+    composeForm.elements.body.select();
+}
+function closeCompose() {
+    composeModal.classList.remove('open');
+    document.body.style.overflow = modal.classList.contains('open') ? 'hidden' : '';
+}
+$('#composeClose').addEventListener('click', closeCompose);
+composeModal.addEventListener('click', (event) => { if (event.target === composeModal) closeCompose(); });
+composeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const body = composeForm.elements.body.value.trim();
+    const err = $('[data-err="compose"]');
+    if (!body) { err.textContent = 'Scrivi un messaggio.'; return; }
+    const button = composeForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+        const { id } = await api(`/listings/${composeForm.dataset.id}/conversation`, { method: 'POST', body: { body } });
+        closeCompose();
+        toast('Messaggio inviato', 'send');
+        setTimeout(() => { location.href = `messaggi.html?c=${id}`; }, 600);
+    } catch (error) {
+        err.textContent = (error.errors && error.errors.body && error.errors.body[0]) || error.message;
+    } finally {
+        button.disabled = false;
+    }
 });
 $('#modalShare').addEventListener('click', async () => {
     try {
@@ -363,7 +425,10 @@ function resetSell() {
     sellForm.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
 }
 
-$('#btnSell').addEventListener('click', (event) => { event.preventDefault(); openSell(); });
+async function startSell() {
+    if (await requireLogin('Accedi per pubblicare un annuncio.')) openSell();
+}
+$('#btnSell').addEventListener('click', (event) => { event.preventDefault(); startSell(); });
 $('#sellClose').addEventListener('click', closeSell);
 sellModal.addEventListener('click', (event) => { if (event.target === sellModal) closeSell(); });
 
@@ -380,7 +445,7 @@ sellPhoto.addEventListener('change', async () => {
     }
 });
 
-sellForm.addEventListener('submit', (event) => {
+sellForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const name = sellForm.elements.name.value.trim();
     const price = Number(sellForm.elements.price.value);
@@ -394,9 +459,23 @@ sellForm.addEventListener('submit', (event) => {
         return;
     }
 
-    const ad = { id: Date.now(), name, category: sellForm.elements.category.value, price: price.toFixed(2), own: true };
-    if (photoData) ad.photo = photoData;
-    saveUserAds([...getUserAds(), ad]);
+    const payload = { name, category: sellForm.elements.category.value, price: price.toFixed(2) };
+    if (photoData) payload.photo = photoData;
+    let ad;
+    const submit = sellForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+        ad = normalize(await api('/listings', { method: 'POST', body: payload }));
+    } catch (error) {
+        submit.disabled = false;
+        Object.entries(error.errors || {}).forEach(([key, msgs]) => {
+            const slot = sellForm.querySelector(`[data-err="${key}"]`);
+            if (slot) slot.textContent = msgs[0];
+        });
+        if (!Object.keys(error.errors || {}).length) toast(error.message, 'alert');
+        return;
+    }
+    submit.disabled = false;
     data = [ad, ...data];
     afterDataChange();
     closeSell();
@@ -407,9 +486,14 @@ sellForm.addEventListener('submit', (event) => {
     toast('Annuncio pubblicato!', 'bolt');
 });
 
-$('#modalDelete').addEventListener('click', () => {
+$('#modalDelete').addEventListener('click', async () => {
     if (!confirm('Eliminare questo annuncio?')) return;
-    saveUserAds(getUserAds().filter((a) => a.id !== openedId));
+    try {
+        await api(`/listings/${openedId}`, { method: 'DELETE' });
+    } catch (error) {
+        toast(error.message, 'alert');
+        return;
+    }
     data = data.filter((a) => a.id !== openedId);
     closeModal();
     afterDataChange();
@@ -481,6 +565,12 @@ $('#applyFilters').addEventListener('click', () => setDrawer(false));
 backdrop.addEventListener('click', () => setDrawer(false));
 
 document.addEventListener('keydown', (event) => {
+    if (document.querySelector('#authModal.open')) return;
+    if (composeModal.classList.contains('open')) {
+        if (event.key === 'Escape') closeCompose();
+        else trapFocus(composeModal, event);
+        return;
+    }
     if (sellModal.classList.contains('open')) {
         if (event.key === 'Escape') closeSell();
         else trapFocus(sellModal, event);
@@ -512,7 +602,7 @@ loadAnnunci(`${SITE_BASE}annunci.json`)
         renderRecent();
 
         if (requestedItem) openModal(findAnnuncio(requestedItem));
-        else if (params.get('new') === '1') { openSell(); history.replaceState(null, '', location.pathname); }
+        else if (params.get('new') === '1') { startSell(); history.replaceState(null, '', location.pathname); }
     })
     .catch(() => {
         cardsWrapper.setAttribute('aria-busy', 'false');

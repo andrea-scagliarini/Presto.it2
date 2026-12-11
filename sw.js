@@ -1,9 +1,9 @@
 // Service worker: rete prima, cache come ripiego (il sito resta consultabile offline)
-const CACHE = 'presto-v2';
+const CACHE = 'presto-v3';
 const SHELL = [
     './', 'index.html', 'annunci.json',
-    'resources/css/home.css', 'resources/js/common.js', 'resources/js/home.js', 'resources/js/annunci.js',
-    'resources/views/annunci.html', 'resources/img/img/favicon.png',
+    'resources/css/home.css', 'resources/js/common.js', 'resources/js/home.js', 'resources/js/annunci.js', 'resources/js/messaggi.js',
+    'resources/views/annunci.html', 'resources/views/messaggi.html', 'resources/img/img/favicon.png',
 ];
 
 self.addEventListener('install', (event) => {

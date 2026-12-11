@@ -79,12 +79,18 @@ function getFavorites() {
     try { return JSON.parse(storageGet('favorites')) || []; } catch (e) { return []; }
 }
 
+function saveFavorites(ids) {
+    storageSet('favorites', JSON.stringify(ids));
+    updateFavCount();
+}
+
+// salva in locale subito (veloce, anche offline) e, se si è collegati, sincronizza con il server
 function toggleFavorite(id) {
     const favs = getFavorites();
-    const next = favs.includes(id) ? favs.filter((f) => f !== id) : [...favs, id];
-    storageSet('favorites', JSON.stringify(next));
-    updateFavCount();
-    return next.includes(id);
+    const on = !favs.includes(id);
+    saveFavorites(on ? [...favs, id] : favs.filter((f) => f !== id));
+    if (getToken()) api(`/favorites/${id}`, { method: on ? 'PUT' : 'DELETE' }).catch(() => {});
+    return on;
 }
 
 function updateFavCount() {
@@ -214,16 +220,264 @@ function saveUserAds(ads) {
     storageSet('userAds', JSON.stringify(ads));
 }
 
-// annunci del sito + quelli dell'utente (più recenti per primi); una sola richiesta per pagina
+// ---------- server Laravel: accesso, token, richieste ----------
+const API_BASE = storageGet('apiBase') || `http://${location.hostname || 'localhost'}:8000/api`;
+const authListeners = [];
+let apiOnline = false;
+
+function getToken() { return storageGet('authToken'); }
+function getUser() { try { return JSON.parse(storageGet('authUser')); } catch (e) { return null; } }
+
+function setAuth(user, token) {
+    if (user && token) { storageSet('authUser', JSON.stringify(user)); storageSet('authToken', token); }
+    else { try { localStorage.removeItem('authUser'); localStorage.removeItem('authToken'); } catch (e) {} }
+    renderAccount();
+    authListeners.forEach((fn) => fn(user));
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+    const headers = { Accept: 'application/json' };
+    if (body) headers['Content-Type'] = 'application/json';
+    const token = getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    let response;
+    try {
+        response = await fetch(API_BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    } catch (e) {
+        const error = new Error('Server non raggiungibile. Avvia il backend Laravel (php artisan serve).');
+        error.offline = true;
+        throw error;
+    }
+    apiOnline = true;
+    const json = await response.json().catch(() => null);
+    if (!response.ok) {
+        if (response.status === 401 && token) setAuth(null, null);
+        const error = new Error((json && json.message) || 'Operazione non riuscita.');
+        error.status = response.status;
+        error.errors = (json && json.errors) || {};
+        throw error;
+    }
+    return json;
+}
+
+// unisce i preferiti locali con quelli del server e salva il risultato ovunque
+async function syncFavorites() {
+    try {
+        const ids = await api('/favorites/sync', { method: 'POST', body: { ids: getFavorites() } });
+        saveFavorites(ids.map(Number));
+        document.dispatchEvent(new CustomEvent('favchange', { detail: { id: null, on: true } }));
+    } catch (e) { /* si resta con i preferiti locali */ }
+}
+
+async function refreshUnread() {
+    const badge = document.querySelector('[data-msg-count]');
+    if (!badge) return;
+    if (!getToken()) { badge.hidden = true; return; }
+    try {
+        const { unread } = await api('/conversations/unread');
+        badge.textContent = unread;
+        badge.hidden = unread === 0;
+    } catch (e) { badge.hidden = true; }
+}
+
+// pulsante account (e messaggi) nell'header, creati da JS così valgono in ogni pagina
+function renderAccount() {
+    const box = document.querySelector('.site__actions');
+    if (!box) return;
+    let acc = document.querySelector('#accountBox');
+    if (!acc) {
+        acc = document.createElement('div');
+        acc.id = 'accountBox';
+        acc.className = 'account';
+        box.insertBefore(acc, box.querySelector('#btnTheme'));
+    }
+    const user = getToken() ? getUser() : null;
+    const msgUrl = `${SITE_BASE}resources/views/messaggi.html`;
+    if (!user) {
+        acc.innerHTML = `<button class="hbtn account__login" id="btnLogin" aria-label="Accedi o registrati">${icon('user')}<span>Accedi</span></button>`;
+    } else {
+        acc.innerHTML = `
+            <a class="hbtn" href="${msgUrl}" aria-label="Messaggi">${icon('message')}<span class="badge" data-msg-count hidden>0</span></a>
+            <button class="hbtn account__me" id="btnAccount" aria-haspopup="true" aria-expanded="false" aria-label="Account di ${escapeHtml(user.name)}">${icon('user')}<span>${escapeHtml(user.name.split(' ')[0])}</span></button>
+            <div class="account__menu" id="accountMenu" hidden>
+                <p><b>${escapeHtml(user.name)}</b><small>${escapeHtml(user.email)}</small></p>
+                <a href="${msgUrl}">${icon('message')} I miei messaggi</a>
+                <a href="${SITE_BASE}resources/views/annunci.html?fav=1">${icon('heart')} Preferiti</a>
+                <button type="button" id="btnLogout">${icon('logout')} Esci</button>
+            </div>`;
+        refreshUnread();
+    }
+}
+
+document.addEventListener('click', async (event) => {
+    if (event.target.closest('#btnLogin')) { openAuth(); return; }
+    if (event.target.closest('#btnAccount')) {
+        const menu = document.querySelector('#accountMenu');
+        menu.hidden = !menu.hidden;
+        document.querySelector('#btnAccount').setAttribute('aria-expanded', !menu.hidden);
+        return;
+    }
+    if (event.target.closest('#btnLogout')) {
+        try { await api('/logout', { method: 'POST' }); } catch (e) {}
+        setAuth(null, null);
+        toast('Hai effettuato l\'uscita', 'logout');
+        return;
+    }
+    const menu = document.querySelector('#accountMenu');
+    if (menu && !menu.hidden && !event.target.closest('#accountBox')) menu.hidden = true;
+});
+
+// ---------- modale accesso / registrazione ----------
+let authModal = null;
+let authResolve = null;
+
+function buildAuthModal() {
+    authModal = document.createElement('div');
+    authModal.className = 'modal';
+    authModal.id = 'authModal';
+    authModal.setAttribute('role', 'dialog');
+    authModal.setAttribute('aria-modal', 'true');
+    authModal.setAttribute('aria-labelledby', 'authTitle');
+    authModal.innerHTML = `
+        <form class="sell" id="authForm" novalidate>
+            <button type="button" class="icon-btn modal__close" id="authClose" aria-label="Chiudi">${icon('x')}</button>
+            <h3 id="authTitle">Accedi a Presto.it</h3>
+            <p class="sell__hint" id="authHint">Per scrivere ai venditori, pubblicare annunci e sincronizzare i preferiti.</p>
+            <div class="tabs" role="tablist">
+                <button type="button" role="tab" class="tabs__tab on" data-mode="login" aria-selected="true">Accedi</button>
+                <button type="button" role="tab" class="tabs__tab" data-mode="register" aria-selected="false">Registrati</button>
+            </div>
+            <label class="sell__row" data-only="register">Nome
+                <input class="field" name="name" autocomplete="name" maxlength="60">
+                <small class="sell__err" data-err="name"></small>
+            </label>
+            <label class="sell__row">Email
+                <input class="field" name="email" type="email" autocomplete="email" required>
+                <small class="sell__err" data-err="email"></small>
+            </label>
+            <label class="sell__row">Password
+                <input class="field" name="password" type="password" autocomplete="current-password" required minlength="8">
+                <small class="sell__err" data-err="password"></small>
+            </label>
+            <label class="sell__row" data-only="register">Conferma password
+                <input class="field" name="password_confirmation" type="password" autocomplete="new-password">
+            </label>
+            <small class="sell__err" data-err="form" role="alert"></small>
+            <button class="btn btn--primary btn--block" type="submit" id="authSubmit">Accedi</button>
+            <p class="sell__hint auth__demo">Prova subito: <b>giulia@presto.test</b> / <b>password</b></p>
+        </form>`;
+    document.body.appendChild(authModal);
+
+    const form = authModal.querySelector('#authForm');
+    let mode = 'login';
+    const setMode = (next) => {
+        mode = next;
+        authModal.dataset.mode = next;
+        authModal.querySelectorAll('.tabs__tab').forEach((t) => {
+            t.classList.toggle('on', t.dataset.mode === next);
+            t.setAttribute('aria-selected', t.dataset.mode === next);
+        });
+        authModal.querySelectorAll('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== next; });
+        form.elements.password.autocomplete = next === 'login' ? 'current-password' : 'new-password';
+        authModal.querySelector('#authSubmit').textContent = next === 'login' ? 'Accedi' : 'Crea account';
+        form.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
+    };
+    setMode('login');
+    authModal.querySelectorAll('.tabs__tab').forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode)));
+    authModal.querySelector('#authClose').addEventListener('click', () => closeAuth(false));
+    authModal.addEventListener('click', (event) => { if (event.target === authModal) closeAuth(false); });
+    authModal.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') { event.stopPropagation(); closeAuth(false); }
+        else trapFocus(authModal, event);
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        form.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
+        const submit = form.querySelector('#authSubmit');
+        const payload = { email: form.elements.email.value.trim(), password: form.elements.password.value };
+        if (mode === 'register') {
+            payload.name = form.elements.name.value.trim();
+            payload.password_confirmation = form.elements.password_confirmation.value;
+        }
+        submit.disabled = true;
+        try {
+            const result = await api(mode === 'login' ? '/login' : '/register', { method: 'POST', body: payload });
+            setAuth(result.user, result.token);
+            form.reset();
+            closeAuth(true);
+            toast(mode === 'login' ? `Bentornato, ${result.user.name.split(' ')[0]}!` : 'Account creato!', 'check');
+            syncFavorites();
+        } catch (error) {
+            const fields = Object.keys(error.errors || {});
+            fields.forEach((key) => {
+                const slot = form.querySelector(`[data-err="${key}"]`) || form.querySelector('[data-err="form"]');
+                if (slot && !slot.textContent) slot.textContent = error.errors[key][0];
+            });
+            if (!fields.length) form.querySelector('[data-err="form"]').textContent = error.message;
+        } finally {
+            submit.disabled = false;
+        }
+    });
+}
+
+// apre il modale; la promessa dice se l'accesso è riuscito (utile per "accedi, poi continua")
+function openAuth(hint) {
+    if (!authModal) buildAuthModal();
+    if (hint) authModal.querySelector('#authHint').textContent = hint;
+    authModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    authModal.querySelector('[name="email"]').focus();
+    return new Promise((resolve) => { authResolve = resolve; });
+}
+
+function closeAuth(ok) {
+    if (!authModal || !authModal.classList.contains('open')) return;
+    authModal.classList.remove('open');
+    if (!document.querySelector('.modal.open')) document.body.style.overflow = '';
+    if (authResolve) { authResolve(ok); authResolve = null; }
+}
+
+// serve l'accesso: se manca apre il modale, poi dice se si può proseguire
+async function requireLogin(hint) {
+    if (getToken()) return true;
+    return openAuth(hint);
+}
+
+// ---------- annunci: dal server se disponibile, altrimenti dal file statico ----------
 let annunciPromise = null;
+function normalize(a) {
+    return { ...a, id: Number(a.id), price: Number(a.price) };
+}
+
 function loadAnnunci(url = `${SITE_BASE}annunci.json`) {
     if (!annunciPromise) {
-        annunciPromise = fetch(url)
-            .then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
-            .then((json) => [...getUserAds().slice().reverse().map((a) => ({ ...a, own: true })), ...json.map((a) => ({ ...a, id: Number(a.id) }))])
+        annunciPromise = api('/listings')
+            .then((list) => {
+                // con l'accesso, i preferiti del server diventano quelli locali
+                if (getToken()) {
+                    const favIds = list.filter((a) => a.favorited).map((a) => a.id);
+                    const merged = [...new Set([...getFavorites(), ...favIds])];
+                    if (merged.length !== favIds.length) syncFavorites();
+                    else saveFavorites(favIds);
+                }
+                return list.map(normalize);
+            })
+            .catch((error) => {
+                if (!error.offline) throw error;
+                apiOnline = false;
+                return fetch(url)
+                    .then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
+                    .then((json) => [...getUserAds().slice().reverse().map((a) => ({ ...a, own: true })), ...json.map(normalize)]);
+            })
             .catch((error) => { annunciPromise = null; throw error; });
     }
     return annunciPromise;
+}
+
+renderAccount();
+if (getToken()) {
+    api('/me').then((user) => { storageSet('authUser', JSON.stringify(user.user || user)); renderAccount(); }).catch(() => {});
 }
 
 // ridimensiona una foto scelta dall'utente così occupa poco spazio nel browser
