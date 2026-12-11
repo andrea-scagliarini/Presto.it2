@@ -1,5 +1,5 @@
 // Service worker: rete prima, cache come ripiego (il sito resta consultabile offline)
-const CACHE = 'presto-v3';
+const CACHE = 'presto-v4';
 const SHELL = [
     './', 'index.html', 'annunci.json',
     'resources/css/home.css', 'resources/js/common.js', 'resources/js/home.js', 'resources/js/annunci.js', 'resources/js/messaggi.js',
@@ -21,6 +21,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+    // le immagini non cambiano: prima la cache (caricamento istantaneo alle visite successive)
+    if (request.destination === 'image') {
+        event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((response) => {
+            if (response.ok) { const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(request, copy)); }
+            return response;
+        })));
+        return;
+    }
     event.respondWith(
         fetch(request)
             .then((response) => {

@@ -135,17 +135,19 @@ function categorySlug(category) {
     return category.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
-function imageSources(annuncio, imgBase) {
+// small = scheda nell'elenco (WebP leggero); altrimenti dettaglio (WebP grande). Il JPG resta come ripiego.
+function imageSources(annuncio, imgBase, small = false) {
+    const slug = categorySlug(annuncio.category);
     return [
         ...(annuncio.photo ? [annuncio.photo] : []),
-        `${imgBase}annunci/${annuncio.id}.jpg`,
-        `${imgBase}categories/${categorySlug(annuncio.category)}.jpg`,
+        `${imgBase}categories/${slug}${small ? '-sm' : ''}.webp`,
+        `${imgBase}categories/${slug}.jpg`,
         `${imgBase}property-${(annuncio.id % 6) + 1}.jpg`,
     ];
 }
 
-function setImage(img, annuncio, imgBase) {
-    const sources = imageSources(annuncio, imgBase);
+function setImage(img, annuncio, imgBase, small = false) {
+    const sources = imageSources(annuncio, imgBase, small);
     let i = 0;
     img.classList.remove('loaded');
     img.onload = () => img.classList.add('loaded');
@@ -160,7 +162,7 @@ function setImage(img, annuncio, imgBase) {
 function hydrateImages(scope, list, imgBase) {
     scope.querySelectorAll('img[data-item]').forEach((img) => {
         const annuncio = list.find((a) => String(a.id) === img.dataset.item);
-        if (annuncio) setImage(img, annuncio, imgBase);
+        if (annuncio) setImage(img, annuncio, imgBase, true);
     });
 }
 

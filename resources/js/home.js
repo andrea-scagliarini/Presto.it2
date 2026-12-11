@@ -118,7 +118,7 @@ loadAnnunci()
         const grid = document.querySelector('#categoryGrid');
         grid.innerHTML = Object.keys(categoryIcons).map((category) => `
             <a class="tile" href="${LISTING}?cat=${encodeURIComponent(category)}">
-                <img src="${IMG_BASE}categories/${categorySlug(category)}.jpg" alt="" width="330" height="410" loading="lazy" decoding="async" onerror="this.remove()">
+                <img src="${IMG_BASE}categories/${categorySlug(category)}-sm.webp" alt="" width="330" height="410" loading="lazy" decoding="async" onerror="this.remove()">
                 ${icon(categoryIcons[category])}
                 <b>${category}</b>
                 <span>${counts[category] || 0} annunci</span>
