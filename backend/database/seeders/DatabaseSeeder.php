@@ -29,12 +29,17 @@ class DatabaseSeeder extends Seeder
 
         foreach (json_decode(file_get_contents($file), true) as $row) {
             $id = (int) $row['id'];
-            Listing::updateOrCreate(['id' => $id], [
+            $demo = DemoListingData::for($id, $row['name'], $row['category']);
+            $listing = Listing::updateOrCreate(['id' => $id], [
                 'user_id' => $sellers[$id % 4]->id,
                 'name' => $row['name'],
                 'category' => $row['category'],
                 'price' => $row['price'],
+                'city' => $demo['city'],
+                'condition' => $demo['condition'],
+                'description' => $demo['description'],
             ]);
+            $listing->forceFill(['created_at' => $demo['created_at']])->save();
         }
     }
 }

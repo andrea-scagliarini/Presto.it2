@@ -23,6 +23,15 @@ class ListingController extends Controller
         return response()->json($items);
     }
 
+    /** un singolo annuncio (pagina di dettaglio) */
+    public function show(Request $request, Listing $listing): JsonResponse
+    {
+        $user = $request->user('sanctum');
+        $favorites = $user ? $user->favorites()->pluck('listings.id')->all() : [];
+
+        return response()->json($this->payload($listing->load('user:id,name,created_at'), $user?->id, $favorites));
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -30,6 +39,8 @@ class ListingController extends Controller
             'category' => ['required', 'string', 'max:40'],
             'price' => ['required', 'numeric', 'gt:0', 'max:9999999'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'city' => ['nullable', 'string', 'max:60'],
+            'condition' => ['nullable', 'in:nuovo,usato,ricondizionato'],
             'photo' => ['nullable', 'string'],
         ], [
             'name.min' => 'Inserisci un titolo di almeno 3 caratteri.',
@@ -43,6 +54,8 @@ class ListingController extends Controller
             'category' => $data['category'],
             'price' => $data['price'],
             'description' => $data['description'] ?? null,
+            'city' => isset($data['city']) ? trim($data['city']) ?: null : null,
+            'condition' => $data['condition'] ?? 'usato',
             'photo' => $path,
         ]);
 
@@ -77,7 +90,7 @@ class ListingController extends Controller
         return $path;
     }
 
-    private function payload(Listing $l, ?int $userId, array $favorites): array
+    public function payload(Listing $l, ?int $userId, array $favorites): array
     {
         return [
             'id' => $l->id,
@@ -85,6 +98,8 @@ class ListingController extends Controller
             'category' => $l->category,
             'price' => number_format((float) $l->price, 2, '.', ''),
             'description' => $l->description,
+            'city' => $l->city,
+            'condition' => $l->condition,
             'photo' => $l->photo ? asset('storage/'.$l->photo) : null,
             'seller' => ['id' => $l->user_id, 'name' => $l->user?->name],
             'own' => $userId !== null && $l->user_id === $userId,

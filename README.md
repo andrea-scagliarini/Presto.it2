@@ -44,3 +44,8 @@ php artisan serve --host=127.0.0.1 --port=8000      # API su http://127.0.0.1:80
 Il sito statico (`python -m http.server 8080` dalla cartella principale) usa le API: se il backend è spento,
 gli annunci si leggono da `annunci.json` e i preferiti restano locali. Account demo: `giulia@presto.test` / `password`
 (anche marco@, sara@, luca@presto.test). Test: `cd backend && php artisan test`.
+
+### Funzioni extra
+Pagina di dettaglio per ogni annuncio (`resources/views/annuncio.html?id=…`), profilo venditore, confronto fino a 3 annunci,
+filtri per città e condizione, badge "Nuovo" (ultime 48 ore), segnalazione degli annunci e ricerche salvate con avviso sui nuovi annunci.
+Dopo l'aggiornamento esegui `php artisan migrate` nella cartella `backend` (per un DB nuovo: `php artisan migrate --seed`).

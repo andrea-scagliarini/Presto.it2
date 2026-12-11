@@ -90,7 +90,7 @@ function initRail(rail) {
 function fillRail(id, list) {
     const track = document.querySelector(id);
     const favs = getFavorites();
-    track.innerHTML = list.map((a) => productCard(a, favs, `${LISTING}?item=${a.id}`)).join('');
+    track.innerHTML = list.map((a) => productCard(a, favs, adUrl(a.id))).join('');
     hydrateImages(track, list, IMG_BASE);
     initRail(track.closest('.rail'));
 }

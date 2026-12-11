@@ -17,6 +17,8 @@ const backdrop = $('#drawerBackdrop');
 const openFiltersBtn = $('#openFilters');
 const filterBadge = $('#filterBadge');
 const loadMore = $('#loadMore');
+const cityFilter = $('#cityFilter');
+const condFilter = $('#condFilter');
 
 const modal = $('#modal');
 const modalFav = $('#modalFav');
@@ -25,7 +27,7 @@ const sellModal = $('#sellModal');
 
 const IMG_BASE = '../img/img/';
 const PAGE = 16;                       // schede mostrate per volta
-const state = { category: 'All', onlyFavs: false, min: null, max: null, word: '', sort: 'default' };
+const state = { category: 'All', onlyFavs: false, min: null, max: null, word: '', sort: 'default', city: '', condition: '' };
 let data = [];
 let visible = [];                      // risultati filtrati (usati anche da precedente/successivo)
 let shown = 0;
@@ -43,6 +45,8 @@ function readUrl() {
     state.onlyFavs = p.get('fav') === '1';
     state.min = p.get('min') ? Number(p.get('min')) : null;
     state.max = p.get('max') ? Number(p.get('max')) : null;
+    state.city = p.get('city') || '';
+    state.condition = p.get('cond') || '';
 }
 
 function writeUrl() {
@@ -53,6 +57,8 @@ function writeUrl() {
     if (state.onlyFavs) p.set('fav', '1');
     if (state.min !== null) p.set('min', state.min);
     if (state.max !== null) p.set('max', state.max);
+    if (state.city) p.set('city', state.city);
+    if (state.condition) p.set('cond', state.condition);
     if (openedId) p.set('item', openedId);
     const qs = p.toString();
     history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
@@ -65,6 +71,13 @@ const PRESETS = [
     { label: '200 – 1.000 €', min: 200, max: 1000 },
     { label: 'Oltre 1.000 €', min: 1000, max: null },
 ];
+
+function buildLocations() {
+    const cities = [...new Set(data.map((a) => a.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+    cityFilter.innerHTML = '<option value="">Tutte le città</option>' + cities.map((c) => `<option>${escapeHtml(c)}</option>`).join('');
+    cityFilter.closest('.fgroup').hidden = !cities.length;
+    condFilter.closest('.fgroup').hidden = !data.some((a) => a.condition);
+}
 
 function buildPresets() {
     presetsBox.innerHTML = PRESETS.map((p, i) => `<button type="button" class="preset" data-i="${i}">${p.label}</button>`).join('');
@@ -87,13 +100,15 @@ function applyFilters() {
         return (state.category === 'All' || a.category === state.category) &&
             (state.min === null || price >= state.min) &&
             (state.max === null || price <= state.max) &&
+            (!state.city || a.city === state.city) &&
+            (!state.condition || a.condition === state.condition) &&
             (!word || a.name.toLowerCase().includes(word) || a.category.toLowerCase().includes(word)) &&
             (!state.onlyFavs || favs.includes(a.id));
     });
     if (state.sort === 'asc') list.sort((a, b) => a.price - b.price);
     if (state.sort === 'desc') list.sort((a, b) => b.price - a.price);
     if (state.sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name, 'it'));
-    if (state.sort === 'new') list.sort((a, b) => b.id - a.id);
+    if (state.sort === 'new') list.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '') || b.id - a.id);
     return list;
 }
 
@@ -110,6 +125,8 @@ function renderTags() {
     if (state.category !== 'All') tags.push({ label: state.category, clear: () => { state.category = 'All'; } });
     if (state.word.trim()) tags.push({ label: `“${state.word.trim()}”`, clear: () => { state.word = ''; siteSearch.value = ''; } });
     if (state.min !== null || state.max !== null) tags.push({ label: priceLabel(), clear: () => { state.min = null; state.max = null; } });
+    if (state.city) tags.push({ label: state.city, clear: () => { state.city = ''; } });
+    if (state.condition) tags.push({ label: CONDITIONS[state.condition] || state.condition, clear: () => { state.condition = ''; } });
     if (state.onlyFavs) tags.push({ label: 'Solo preferiti', clear: () => { state.onlyFavs = false; } });
 
     activeTags.innerHTML = '';
@@ -139,6 +156,8 @@ function syncControls() {
         b.classList.toggle('on', p.min === state.min && p.max === state.max);
     });
     sortSelect.value = state.sort;
+    cityFilter.value = state.city;
+    condFilter.value = state.condition;
     favOnly.checked = state.onlyFavs;
     if (document.activeElement !== minInput) minInput.value = state.min ?? '';
     if (document.activeElement !== maxInput) maxInput.value = state.max ?? '';
@@ -156,7 +175,7 @@ function syncControls() {
 function drawCards(from, to) {
     const favs = getFavorites();
     const slice = visible.slice(from, to);
-    const html = slice.map((a) => productCard(a, favs, `?item=${a.id}`)).join('');
+    const html = slice.map((a) => productCard(a, favs, adUrl(a.id))).join('');
     cardsWrapper.insertAdjacentHTML('beforeend', html);
     hydrateImages(cardsWrapper, slice, IMG_BASE);
 }
@@ -201,7 +220,7 @@ function render() {
 }
 
 function resetAll() {
-    Object.assign(state, { category: 'All', onlyFavs: false, min: null, max: null, word: '', sort: 'default' });
+    Object.assign(state, { category: 'All', onlyFavs: false, min: null, max: null, word: '', sort: 'default', city: '', condition: '' });
     siteSearch.value = '';
     render();
 }
@@ -239,6 +258,13 @@ function fillModal(annuncio) {
     $('#modalCat').textContent = annuncio.category;
     $('#modalTitle').textContent = annuncio.name;
     $('#modalPrice').textContent = `€ ${formatPrice(annuncio.price)}`;
+    const meta = [annuncio.city, CONDITIONS[annuncio.condition], dateLabel(annuncio.created_at)].filter(Boolean);
+    $('#modalMeta').textContent = meta.join(' · ');
+    $('#modalDesc').textContent = annuncio.description || '';
+    $('#modalDesc').hidden = !annuncio.description;
+    $('#modalPage').href = adUrl(annuncio.id);
+    syncModalCompare();
+    $('#modalReport').hidden = !!annuncio.own;
     syncModalFav();
     $('#modalDelete').hidden = !annuncio.own;
 
@@ -288,7 +314,8 @@ function syncModalFav() {
 
 // clic su una scheda: apre il dettaglio senza ricaricare la pagina
 cardsWrapper.addEventListener('click', (event) => {
-    const media = event.target.closest('.pcard__media');
+    // il clic sulla scheda apre la pagina dell'annuncio; "Vedi dettagli" apre l'anteprima rapida
+    const media = event.target.closest('.pcard__quick');
     if (!media || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     openModal(findAnnuncio(Number(media.closest('.pcard').dataset.id)));
@@ -329,54 +356,17 @@ modalFav.addEventListener('click', () => {
     if (card) { card.classList.toggle('on', on); card.setAttribute('aria-pressed', on); }
     if (state.onlyFavs && !on) render();
 });
-// contatta il venditore: serve l'accesso, poi si scrive il primo messaggio
-$('#modalContact').addEventListener('click', async () => {
-    const a = findAnnuncio(openedId);
-    if (a.own) { toast('Questo è un tuo annuncio', 'alert'); return; }
-    if (!(await requireLogin('Accedi per scrivere al venditore.'))) return;
-    openCompose(a);
-});
-
-const composeModal = $('#composeModal');
-const composeForm = $('#composeForm');
-function openCompose(a) {
-    composeForm.dataset.id = a.id;
-    $('#composeTitle').textContent = `Scrivi a ${a.seller ? a.seller.name : 'il venditore'}`;
-    $('#composeAbout').textContent = `${a.name} — € ${formatPrice(a.price)}`;
-    composeForm.elements.body.value = `Ciao, è ancora disponibile "${a.name}"?`;
-    $('[data-err="compose"]').textContent = '';
-    composeModal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    composeForm.elements.body.focus();
-    composeForm.elements.body.select();
+$('#modalContact').addEventListener('click', () => contactSeller(findAnnuncio(openedId)));
+$('#modalReport').addEventListener('click', () => reportAd(findAnnuncio(openedId)));
+$('#modalCompare').addEventListener('click', () => { toggleCompare(openedId); syncModalCompare(); });
+function syncModalCompare() {
+    const on = getCompare().includes(openedId);
+    $('#modalCompare').classList.toggle('on', on);
+    $('#modalCompare').setAttribute('aria-pressed', on);
 }
-function closeCompose() {
-    composeModal.classList.remove('open');
-    document.body.style.overflow = modal.classList.contains('open') ? 'hidden' : '';
-}
-$('#composeClose').addEventListener('click', closeCompose);
-composeModal.addEventListener('click', (event) => { if (event.target === composeModal) closeCompose(); });
-composeForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const body = composeForm.elements.body.value.trim();
-    const err = $('[data-err="compose"]');
-    if (!body) { err.textContent = 'Scrivi un messaggio.'; return; }
-    const button = composeForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-        const { id } = await api(`/listings/${composeForm.dataset.id}/conversation`, { method: 'POST', body: { body } });
-        closeCompose();
-        toast('Messaggio inviato', 'send');
-        setTimeout(() => { location.href = `messaggi.html?c=${id}`; }, 600);
-    } catch (error) {
-        err.textContent = (error.errors && error.errors.body && error.errors.body[0]) || error.message;
-    } finally {
-        button.disabled = false;
-    }
-});
 $('#modalShare').addEventListener('click', async () => {
     try {
-        await navigator.clipboard.writeText(`${location.origin}${location.pathname}?item=${openedId}`);
+        await navigator.clipboard.writeText(new URL(adUrl(openedId), location.href).href);
         toast('Link copiato negli appunti', 'link');
     } catch (e) {
         toast('Impossibile copiare il link', 'alert');
@@ -459,7 +449,12 @@ sellForm.addEventListener('submit', async (event) => {
         return;
     }
 
-    const payload = { name, category: sellForm.elements.category.value, price: price.toFixed(2) };
+    const payload = {
+        name, category: sellForm.elements.category.value, price: price.toFixed(2),
+        city: sellForm.elements.city.value.trim() || null,
+        condition: sellForm.elements.condition.value,
+        description: sellForm.elements.description.value.trim() || null,
+    };
     if (photoData) payload.photo = photoData;
     let ad;
     const submit = sellForm.querySelector('button[type="submit"]');
@@ -480,7 +475,7 @@ sellForm.addEventListener('submit', async (event) => {
     afterDataChange();
     closeSell();
     resetSell();
-    Object.assign(state, { category: 'All', word: '', min: null, max: null, sort: 'new' });
+    Object.assign(state, { category: 'All', word: '', min: null, max: null, sort: 'new', city: '', condition: '' });
     siteSearch.value = '';
     render();
     toast('Annuncio pubblicato!', 'bolt');
@@ -504,9 +499,70 @@ $('#modalDelete').addEventListener('click', async () => {
 function afterDataChange() {
     maxAvailable = Math.ceil(Math.max(...data.map((a) => Number(a.price))));
     buildChips();
+    buildLocations();
     $('#sellCategory').innerHTML = '';
     renderRecent();
 }
+
+// ---------- ricerche salvate (con avviso sui nuovi annunci) ----------
+const savedList = $('#savedList');
+let saved = [];
+
+function currentFilters() {
+    const f = { category: state.category === 'All' ? '' : state.category, q: state.word.trim(), min: state.min, max: state.max, city: state.city, condition: state.condition };
+    return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '' && v !== null));
+}
+function describeFilters(f) {
+    const parts = [f.category, f.q && `“${f.q}”`, f.city, f.condition && CONDITIONS[f.condition]];
+    if (f.min !== undefined && f.max !== undefined) parts.push(`${f.min}–${f.max} €`);
+    else if (f.min !== undefined) parts.push(`da ${f.min} €`);
+    else if (f.max !== undefined) parts.push(`fino a ${f.max} €`);
+    return parts.filter(Boolean).join(', ');
+}
+function renderSaved() {
+    savedList.innerHTML = saved.map((s) => `
+        <li>
+            <button type="button" class="saved__go" data-id="${s.id}" title="${escapeHtml(describeFilters(s.filters))}">
+                <span>${escapeHtml(s.name)}</span>${s.new ? `<span class="badge">${s.new} nuov${s.new === 1 ? 'o' : 'i'}</span>` : ''}
+            </button>
+            <button type="button" class="saved__del" data-del="${s.id}" aria-label="Elimina ricerca ${escapeHtml(s.name)}">${icon('x')}</button>
+        </li>`).join('');
+}
+async function loadSaved() {
+    if (!getToken()) { saved = []; renderSaved(); return; }
+    try { saved = await api('/saved-searches'); } catch (e) { saved = []; }
+    renderSaved();
+}
+$('#saveSearch').addEventListener('click', async () => {
+    if (!(await requireLogin('Accedi per salvare le ricerche e ricevere avvisi sui nuovi annunci.'))) return;
+    const filters = currentFilters();
+    if (!Object.keys(filters).length) { toast('Imposta almeno un filtro o una parola da cercare', 'alert'); return; }
+    const name = (prompt('Nome della ricerca', describeFilters(filters).slice(0, 60)) || '').trim();
+    if (!name) return;
+    try {
+        await api('/saved-searches', { method: 'POST', body: { name, filters } });
+        toast('Ricerca salvata: ti avviseremo dei nuovi annunci', 'bell');
+        loadSaved();
+    } catch (error) { toast(error.message, 'alert'); }
+});
+savedList.addEventListener('click', async (event) => {
+    const del = event.target.closest('[data-del]');
+    const go = event.target.closest('[data-id]');
+    if (del) {
+        try { await api(`/saved-searches/${del.dataset.del}`, { method: 'DELETE' }); } catch (e) {}
+        loadSaved();
+    } else if (go) {
+        const s = saved.find((x) => String(x.id) === go.dataset.id);
+        const f = s.filters;
+        Object.assign(state, { category: f.category || 'All', word: f.q || '', min: f.min ?? null, max: f.max ?? null, city: f.city || '', condition: f.condition || '', sort: 'new', onlyFavs: false });
+        siteSearch.value = state.word;
+        render();
+        setDrawer(false);
+        if (s.new) { api(`/saved-searches/${s.id}/seen`, { method: 'POST' }).catch(() => {}); s.new = 0; renderSaved(); }
+    }
+});
+authListeners.push(loadSaved);
+loadSaved();
 
 // ---------- controlli ----------
 chips.addEventListener('click', (event) => {
@@ -536,6 +592,8 @@ function readPriceInputs() {
 }
 minInput.addEventListener('input', readPriceInputs);
 maxInput.addEventListener('input', readPriceInputs);
+cityFilter.addEventListener('change', () => { state.city = cityFilter.value; render(); });
+condFilter.addEventListener('change', () => { state.condition = condFilter.value; render(); });
 sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; render(); });
 favOnly.addEventListener('change', () => { state.onlyFavs = favOnly.checked; render(); });
 $('#btnReset').addEventListener('click', resetAll);
@@ -566,11 +624,7 @@ backdrop.addEventListener('click', () => setDrawer(false));
 
 document.addEventListener('keydown', (event) => {
     if (document.querySelector('#authModal.open')) return;
-    if (composeModal.classList.contains('open')) {
-        if (event.key === 'Escape') closeCompose();
-        else trapFocus(composeModal, event);
-        return;
-    }
+    if (document.querySelector('.modal.open:not(#modal):not(#sellModal)')) return;
     if (sellModal.classList.contains('open')) {
         if (event.key === 'Escape') closeSell();
         else trapFocus(sellModal, event);
@@ -597,11 +651,12 @@ loadAnnunci(`${SITE_BASE}annunci.json`)
         data = list;
         maxAvailable = Math.ceil(Math.max(...data.map((a) => Number(a.price))));
         buildChips();
+        buildLocations();
         buildPresets();
         render();
         renderRecent();
 
-        if (requestedItem) openModal(findAnnuncio(requestedItem));
+        if (requestedItem) { location.replace(adUrl(requestedItem)); return; }
         else if (params.get('new') === '1') { startSell(); history.replaceState(null, '', location.pathname); }
     })
     .catch(() => {

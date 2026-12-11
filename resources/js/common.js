@@ -173,7 +173,7 @@ function productCard(a, favs, href, options = {}) {
         <article class="pcard" data-id="${a.id}">
             <a class="pcard__media" href="${href}" aria-label="${escapeHtml(a.name)}, € ${formatPrice(a.price)}">
                 <img data-item="${a.id}" alt="${escapeHtml(a.name)}" width="400" height="400" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async">
-                ${a.own ? '<span class="pcard__own">Tuo</span>' : ''}
+                ${a.own ? '<span class="pcard__own">Tuo</span>' : isNew(a) ? '<span class="pcard__own pcard__new">Nuovo</span>' : ''}
                 <span class="pcard__quick">Vedi dettagli</span>
             </a>
             <button class="pcard__fav ${isFav ? 'on' : ''}" aria-label="Salva nei preferiti" aria-pressed="${isFav}">${icon('heart')}</button>
@@ -181,6 +181,7 @@ function productCard(a, favs, href, options = {}) {
                 <span class="pcard__cat">${escapeHtml(a.category)}</span>
                 <h3 class="pcard__name">${escapeHtml(a.name)}</h3>
                 <p class="pcard__price">€ ${formatPrice(a.price)}</p>
+                ${a.city ? `<span class="pcard__city">${icon('pin')} ${escapeHtml(a.city)}</span>` : ''}
             </div>
         </article>`;
 }
@@ -446,6 +447,167 @@ async function requireLogin(hint) {
     return openAuth(hint);
 }
 
+
+// ---------- dettagli annuncio ----------
+const CONDITIONS = { nuovo: 'Nuovo', usato: 'Usato', ricondizionato: 'Ricondizionato' };
+const REPORT_REASONS = { truffa: 'Sembra una truffa', vietato: 'Oggetto vietato', duplicato: 'Annuncio duplicato', non_pertinente: 'Categoria o foto non pertinenti', altro: 'Altro' };
+
+// "Nuovo" = pubblicato nelle ultime 48 ore
+function isNew(a) {
+    return a.created_at && Date.now() - new Date(a.created_at).getTime() < 48 * 3600 * 1000;
+}
+function dateLabel(iso) {
+    if (!iso) return '';
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    if (days < 1) return 'Oggi';
+    if (days === 1) return 'Ieri';
+    if (days < 30) return `${days} giorni fa`;
+    return new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function adUrl(id) { return `${SITE_BASE}resources/views/annuncio.html?id=${id}`; }
+
+// ---------- confronto annunci (fino a 3) ----------
+const COMPARE_MAX = 3;
+function getCompare() { try { return JSON.parse(storageGet('compare')) || []; } catch (e) { return []; } }
+function toggleCompare(id) {
+    const list = getCompare();
+    if (list.includes(id)) { saveCompare(list.filter((x) => x !== id)); return true; }
+    if (list.length >= COMPARE_MAX) { toast(`Puoi confrontare al massimo ${COMPARE_MAX} annunci`, 'alert'); return false; }
+    saveCompare([...list, id]);
+    return true;
+}
+function saveCompare(list) {
+    storageSet('compare', JSON.stringify(list));
+    renderCompareTray();
+    document.dispatchEvent(new CustomEvent('comparechange'));
+}
+function renderCompareTray() {
+    let tray = document.querySelector('#compareTray');
+    const list = getCompare();
+    if (!list.length) { if (tray) tray.hidden = true; return; }
+    if (!tray) {
+        tray = document.createElement('div');
+        tray.id = 'compareTray';
+        tray.className = 'ctray';
+        document.body.appendChild(tray);
+        tray.addEventListener('click', (event) => { if (event.target.closest('[data-clear]')) saveCompare([]); });
+    }
+    tray.hidden = false;
+    tray.innerHTML = `${icon('compare')}<span><b>${list.length}</b> da confrontare</span>
+        <a class="btn btn--accent btn--sm" href="${SITE_BASE}resources/views/confronta.html" ${list.length < 2 ? 'aria-disabled="true"' : ''}>Confronta</a>
+        <button class="hbtn" data-clear aria-label="Svuota il confronto">${icon('x')}</button>`;
+}
+renderCompareTray();
+
+// ---------- modali condivisi: scrivi al venditore, segnala ----------
+function buildDialog(id, html) {
+    const el = document.createElement('div');
+    el.className = 'modal';
+    el.id = id;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    const close = () => {
+        el.classList.remove('open');
+        if (!document.querySelector('.modal.open')) document.body.style.overflow = '';
+    };
+    el.addEventListener('click', (event) => { if (event.target === el || event.target.closest('[data-close]')) close(); });
+    el.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') { event.stopPropagation(); close(); }
+        else trapFocus(el, event);
+    });
+    return { el, close, open: () => { el.classList.add('open'); document.body.style.overflow = 'hidden'; } };
+}
+
+let composeDialog = null;
+// "Contatta il venditore": serve l'accesso, poi si scrive il primo messaggio
+async function contactSeller(a) {
+    if (a.own) { toast('Questo è un tuo annuncio', 'alert'); return; }
+    if (!(await requireLogin('Accedi per scrivere al venditore.'))) return;
+    if (!composeDialog) {
+        composeDialog = buildDialog('composeModal', `
+            <form class="sell" novalidate>
+                <button type="button" class="icon-btn modal__close" data-close aria-label="Chiudi">${icon('x')}</button>
+                <h3 data-title></h3>
+                <p class="sell__hint" data-about></p>
+                <label class="sell__row">Messaggio
+                    <textarea class="field" name="body" rows="4" maxlength="2000" required></textarea>
+                    <small class="sell__err" data-err="body" role="alert"></small>
+                </label>
+                <button class="btn btn--primary btn--block" type="submit">${icon('send')} Invia messaggio</button>
+            </form>`);
+        const form = composeDialog.el.querySelector('form');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const err = form.querySelector('[data-err="body"]');
+            const body = form.elements.body.value.trim();
+            if (!body) { err.textContent = 'Scrivi un messaggio.'; return; }
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                const { id } = await api(`/listings/${form.dataset.id}/conversation`, { method: 'POST', body: { body } });
+                composeDialog.close();
+                toast('Messaggio inviato', 'send');
+                setTimeout(() => { location.href = `${SITE_BASE}resources/views/messaggi.html?c=${id}`; }, 600);
+            } catch (error) {
+                err.textContent = (error.errors && error.errors.body && error.errors.body[0]) || error.message;
+            } finally { button.disabled = false; }
+        });
+    }
+    const form = composeDialog.el.querySelector('form');
+    form.dataset.id = a.id;
+    form.querySelector('[data-title]').textContent = `Scrivi a ${a.seller ? a.seller.name : 'il venditore'}`;
+    form.querySelector('[data-about]').textContent = `${a.name} — € ${formatPrice(a.price)}`;
+    form.elements.body.value = `Ciao, è ancora disponibile "${a.name}"?`;
+    form.querySelector('[data-err="body"]').textContent = '';
+    composeDialog.open();
+    form.elements.body.focus();
+    form.elements.body.select();
+}
+
+let reportDialog = null;
+async function reportAd(a) {
+    if (a.own) { toast('Non puoi segnalare un tuo annuncio', 'alert'); return; }
+    if (!(await requireLogin('Accedi per segnalare un annuncio.'))) return;
+    if (!reportDialog) {
+        reportDialog = buildDialog('reportModal', `
+            <form class="sell" novalidate>
+                <button type="button" class="icon-btn modal__close" data-close aria-label="Chiudi">${icon('x')}</button>
+                <h3>Segnala annuncio</h3>
+                <p class="sell__hint" data-about></p>
+                <label class="sell__row">Motivo
+                    <select class="field" name="reason">${Object.entries(REPORT_REASONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+                    <small class="sell__err" data-err="reason"></small>
+                </label>
+                <label class="sell__row">Dettagli (facoltativi)
+                    <textarea class="field" name="details" rows="3" maxlength="500"></textarea>
+                </label>
+                <small class="sell__err" data-err="form" role="alert"></small>
+                <button class="btn btn--primary btn--block" type="submit">${icon('flag')} Invia segnalazione</button>
+            </form>`);
+        const form = reportDialog.el.querySelector('form');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            form.querySelectorAll('[data-err]').forEach((el) => { el.textContent = ''; });
+            try {
+                await api(`/listings/${form.dataset.id}/report`, { method: 'POST', body: { reason: form.elements.reason.value, details: form.elements.details.value.trim() || null } });
+                reportDialog.close();
+                toast('Grazie, abbiamo ricevuto la segnalazione', 'check');
+            } catch (error) {
+                const reason = error.errors && error.errors.reason;
+                form.querySelector(reason ? '[data-err="reason"]' : '[data-err="form"]').textContent = reason ? reason[0] : error.message;
+            }
+        });
+    }
+    const form = reportDialog.el.querySelector('form');
+    form.dataset.id = a.id;
+    form.reset();
+    form.querySelector('[data-about]').textContent = a.name;
+    reportDialog.open();
+    form.elements.reason.focus();
+}
+
 // ---------- annunci: dal server se disponibile, altrimenti dal file statico ----------
 let annunciPromise = null;
 function normalize(a) {
@@ -532,7 +694,7 @@ function readPhoto(file, maxSide = 720) {
         if (!q) { close(); return; }
         const found = ads.filter((a) => a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)).slice(0, 6);
         rows = [
-            ...found.map((a) => ({ html: `${icon('tag')}<span>${escapeHtml(a.name)}</span><small>${escapeHtml(a.category)} · € ${formatPrice(a.price)}</small>`, href: `${listingUrl}?item=${a.id}` })),
+            ...found.map((a) => ({ html: `${icon('tag')}<span>${escapeHtml(a.name)}</span><small>${escapeHtml(a.category)} · € ${formatPrice(a.price)}</small>`, href: adUrl(a.id) })),
             { html: `${icon('search')}<span>Cerca “${escapeHtml(input.value.trim())}” in tutti gli annunci</span>`, href: `${listingUrl}?q=${encodeURIComponent(input.value.trim())}`, all: true },
         ];
         list.innerHTML = rows.map((r, i) => `<li role="option" data-i="${i}" class="${r.all ? 'hsearch__all' : ''}">${r.html}</li>`).join('');
